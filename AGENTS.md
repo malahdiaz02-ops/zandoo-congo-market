@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Security architecture
+
+- Roles live only in `public.user_roles` (enum `app_role`); RLS checks go through `public.is_admin()` / `has_role()`. Never trust `profiles.is_admin` (legacy column, kept to avoid data loss) — it was user-writable.
+- Seller approval happens only through the `approve_seller_application` / `reject_seller_application` RPCs (admin-checked, atomic: application + store activation + vendeur role). Do not add direct UPDATE grants on `seller_applications.status`, `stores.is_active` or `profiles.is_admin`.
+- `stores.is_active` and product publishing are guarded by BEFORE triggers (`guard_store_activation`, `guard_product_publish`) so the rules hold even if RLS policies are later loosened.
+- Signup creates the profile + `client` role via the `on_auth_user_created` trigger; the app must not insert roles itself.
