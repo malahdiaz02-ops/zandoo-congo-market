@@ -1,0 +1,178 @@
+DO $$ BEGIN
+  CREATE TYPE public.app_role AS ENUM ('client', 'vendeur', 'admin');
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+
+CREATE TABLE public.user_roles (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  role public.app_role NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_id, role)
+);
+GRANT SELECT ON public.user_roles TO authenticated;
+GRANT ALL ON public.user_roles TO service_role;
+ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+
+CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role public.app_role)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role = _role)
+$$;
+
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT public.has_role(auth.uid(), 'admin')
+$$;
+
+CREATE POLICY "Users can view own roles" ON public.user_roles
+  FOR SELECT TO authenticated USING (auth.uid() = user_id);
+CREATE POLICY "Admins can view all roles" ON public.user_roles
+  FOR SELECT TO authenticated USING (public.is_admin());
+
+INSERT INTO public.user_roles (user_id, role)
+  SELECT id, 'admin' FROM public.profiles WHERE is_admin = true
+  ON CONFLICT DO NOTHING;
+INSERT INTO public.user_roles (user_id, role)
+  SELECT id, 'client' FROM auth.users
+  ON CONFLICT DO NOTHING;
+
+-- PROFILS
+GRANT SELECT ON public.profiles TO authenticated;
+GRANT INSERT (id, full_name, phone) ON public.profiles TO authenticated;
+GRANT UPDATE (full_name, phone) ON public.profiles TO authenticated;
+GRANT ALL ON public.profiles TO service_role;
+
+CREATE POLICY "Admins can view all profiles" ON public.profiles
+  FOR SELECT TO authenticated USING (public.is_admin());
+
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  INSERT INTO public.profiles (id, full_name, phone)
+  VALUES (NEW.id, NEW.raw_user_meta_data->>'full_name', NEW.raw_user_meta_data->>'phone')
+  ON CONFLICT (id) DO NOTHING;
+  INSERT INTO public.user_roles (user_id, role) VALUES (NEW.id, 'client')
+  ON CONFLICT DO NOTHING;
+  RETURN NEW;
+END $$;
+
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+INSERT INTO public.profiles (id) SELECT id FROM auth.users ON CONFLICT (id) DO NOTHING;
+
+-- BOUTIQUES
+GRANT SELECT ON public.stores TO anon, authenticated;
+GRANT INSERT, UPDATE ON public.stores TO authenticated;
+GRANT ALL ON public.stores TO service_role;
+
+CREATE POLICY "Admins can view all stores" ON public.stores
+  FOR SELECT TO authenticated USING (public.is_admin());
+
+CREATE OR REPLACE FUNCTION public.guard_store_activation()
+RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  IF current_user IN ('anon', 'authenticated') AND NOT public.is_admin() THEN
+    IF TG_OP = 'INSERT' THEN
+      NEW.is_active := false;
+    ELSIF NEW.is_active IS DISTINCT FROM OLD.is_active THEN
+      RAISE EXCEPTION 'Seul un admin peut approuver ou suspendre une boutique' USING ERRCODE = '42501';
+    END IF;
+    IF TG_OP = 'UPDATE' AND NEW.owner_id IS DISTINCT FROM OLD.owner_id THEN
+      RAISE EXCEPTION 'Le propriétaire d''une boutique ne peut pas être changé' USING ERRCODE = '42501';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$;
+
+CREATE TRIGGER guard_store_activation
+  BEFORE INSERT OR UPDATE ON public.stores
+  FOR EACH ROW EXECUTE FUNCTION public.guard_store_activation();
+
+-- PRODUITS
+DROP POLICY "Store owners can insert products" ON public.products;
+
+GRANT SELECT ON public.products TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.products TO authenticated;
+GRANT ALL ON public.products TO service_role;
+
+CREATE POLICY "Owners and admin can view products" ON public.products
+  FOR SELECT TO authenticated USING (
+    public.is_admin() OR EXISTS (
+      SELECT 1 FROM public.stores s WHERE s.id = products.store_id AND s.owner_id = auth.uid()
+    )
+  );
+
+CREATE OR REPLACE FUNCTION public.guard_product_publish()
+RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  IF current_user IN ('anon', 'authenticated') AND NOT public.is_admin()
+     AND NEW.is_active = true
+     AND NOT EXISTS (SELECT 1 FROM public.stores s WHERE s.id = NEW.store_id AND s.is_active = true) THEN
+    RAISE EXCEPTION 'Votre boutique doit être approuvée avant de publier des produits' USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END $$;
+
+CREATE TRIGGER guard_product_publish
+  BEFORE INSERT OR UPDATE ON public.products
+  FOR EACH ROW EXECUTE FUNCTION public.guard_product_publish();
+
+-- DEMANDES VENDEUR
+GRANT SELECT ON public.seller_applications TO authenticated;
+GRANT INSERT (user_id, identity_name, phone, store_name) ON public.seller_applications TO authenticated;
+GRANT ALL ON public.seller_applications TO service_role;
+
+CREATE OR REPLACE FUNCTION public.approve_seller_application(_application_id uuid)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  app public.seller_applications;
+  sid uuid;
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'Seul un admin peut approuver un vendeur' USING ERRCODE = '42501';
+  END IF;
+  SELECT * INTO app FROM public.seller_applications WHERE id = _application_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Demande introuvable'; END IF;
+  IF app.status <> 'pending' THEN RAISE EXCEPTION 'Cette demande a déjà été traitée'; END IF;
+
+  UPDATE public.seller_applications SET status = 'approved' WHERE id = app.id;
+
+  SELECT id INTO sid FROM public.stores WHERE owner_id = app.user_id ORDER BY created_at LIMIT 1;
+  IF sid IS NULL THEN
+    INSERT INTO public.stores (owner_id, name, is_active)
+    VALUES (app.user_id, app.store_name, true) RETURNING id INTO sid;
+  ELSE
+    UPDATE public.stores SET is_active = true WHERE id = sid;
+  END IF;
+
+  INSERT INTO public.user_roles (user_id, role) VALUES (app.user_id, 'vendeur')
+  ON CONFLICT DO NOTHING;
+  RETURN sid;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.reject_seller_application(_application_id uuid)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'Seul un admin peut refuser un vendeur' USING ERRCODE = '42501';
+  END IF;
+  UPDATE public.seller_applications SET status = 'rejected'
+  WHERE id = _application_id AND status = 'pending';
+  IF NOT FOUND THEN RAISE EXCEPTION 'Demande introuvable ou déjà traitée'; END IF;
+END $$;
+
+-- FONCTIONS + INDEX
+REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.is_admin() FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.approve_seller_application(uuid) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.reject_seller_application(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.approve_seller_application(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.reject_seller_application(uuid) TO authenticated;
+
+CREATE INDEX IF NOT EXISTS products_store_id_idx ON public.products (store_id);
+CREATE INDEX IF NOT EXISTS stores_owner_id_idx ON public.stores (owner_id);
