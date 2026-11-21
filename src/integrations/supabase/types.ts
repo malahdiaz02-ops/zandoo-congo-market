@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       products: {
         Row: {
+          category: string | null
           created_at: string | null
           description: string | null
           id: string
@@ -23,9 +24,11 @@ export type Database = {
           is_active: boolean | null
           name: string
           price: number
+          stock: number
           store_id: string
         }
         Insert: {
+          category?: string | null
           created_at?: string | null
           description?: string | null
           id?: string
@@ -33,9 +36,11 @@ export type Database = {
           is_active?: boolean | null
           name: string
           price: number
+          stock?: number
           store_id: string
         }
         Update: {
+          category?: string | null
           created_at?: string | null
           description?: string | null
           id?: string
@@ -43,6 +48,7 @@ export type Database = {
           is_active?: boolean | null
           name?: string
           price?: number
+          stock?: number
           store_id?: string
         }
         Relationships: [
@@ -86,6 +92,7 @@ export type Database = {
           identity_name: string
           phone: string
           status: string
+          store_description: string | null
           store_name: string
           user_id: string
         }
@@ -95,6 +102,7 @@ export type Database = {
           identity_name: string
           phone: string
           status?: string
+          store_description?: string | null
           store_name: string
           user_id: string
         }
@@ -104,6 +112,7 @@ export type Database = {
           identity_name?: string
           phone?: string
           status?: string
+          store_description?: string | null
           store_name?: string
           user_id?: string
         }
@@ -117,6 +126,7 @@ export type Database = {
           is_active: boolean | null
           name: string
           owner_id: string
+          whatsapp: string | null
         }
         Insert: {
           created_at?: string | null
@@ -125,6 +135,7 @@ export type Database = {
           is_active?: boolean | null
           name: string
           owner_id: string
+          whatsapp?: string | null
         }
         Update: {
           created_at?: string | null
@@ -133,6 +144,7 @@ export type Database = {
           is_active?: boolean | null
           name?: string
           owner_id?: string
+          whatsapp?: string | null
         }
         Relationships: []
       }
