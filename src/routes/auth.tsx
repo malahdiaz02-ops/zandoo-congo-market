@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type ComponentProps, type FormEvent } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader2, MailCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -192,7 +192,7 @@ function Field({
   id,
   label,
   ...props
-}: { id: string; label: string } & React.ComponentProps<typeof Input>) {
+}: { id: string; label: string } & ComponentProps<typeof Input>) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
