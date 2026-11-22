@@ -148,8 +148,8 @@ function AuthPage() {
       <div className="rounded-2xl border bg-card p-5 shadow-sm">
         <Tabs defaultValue="login">
           <TabsList className="mb-5 grid w-full grid-cols-2">
-            <TabsTrigger value="login">Connexion</TabsTrigger>
-            <TabsTrigger value="signup">Inscription</TabsTrigger>
+            <TabsTrigger value="login" className="data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow">Connexion</TabsTrigger>
+            <TabsTrigger value="signup" className="data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow">Inscription</TabsTrigger>
           </TabsList>
 
           <TabsContent value="login">

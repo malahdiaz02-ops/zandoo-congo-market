@@ -35,3 +35,5 @@ use the editor.
 - Seller approval happens only through the `approve_seller_application` / `reject_seller_application` RPCs (admin-checked, atomic: application + store activation + vendeur role). Do not add direct UPDATE grants on `seller_applications.status`, `stores.is_active` or `profiles.is_admin`.
 - `stores.is_active` and product publishing are guarded by BEFORE triggers (`guard_store_activation`, `guard_product_publish`) so the rules hold even if RLS policies are later loosened.
 - Signup creates the profile + `client` role via the `on_auth_user_created` trigger; the app must not insert roles itself.
+- Product photos live in the private `product-images` bucket (public buckets are blocked by workspace policy); `products.image_url` stores the object path, and pages show them through signed URLs. Storage policies only let approved sellers upload into their own `<user_id>/` folder.
+- Public catalog reads go through `listPublishedProducts` (server function, publishable key, RLS as anon) so the home page renders server-side; signed-in seller/admin pages live under `_authenticated` (client-only) and query Supabase directly from the browser under RLS.
