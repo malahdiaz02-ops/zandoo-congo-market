@@ -14,6 +14,123 @@ export type Database = {
   }
   public: {
     Tables: {
+      contacts: {
+        Row: {
+          channel: string
+          client_id: string | null
+          client_name: string | null
+          created_at: string
+          id: string
+          product_id: string | null
+          product_name: string
+          seller_id: string
+          store_id: string
+        }
+        Insert: {
+          channel?: string
+          client_id?: string | null
+          client_name?: string | null
+          created_at?: string
+          id?: string
+          product_id?: string | null
+          product_name: string
+          seller_id: string
+          store_id: string
+        }
+        Update: {
+          channel?: string
+          client_id?: string | null
+          client_name?: string | null
+          created_at?: string
+          id?: string
+          product_id?: string | null
+          product_name?: string
+          seller_id?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contacts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contacts_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          client_id: string
+          client_name: string | null
+          client_phone: string
+          created_at: string
+          id: string
+          product_id: string | null
+          product_name: string
+          quantity: number
+          seller_id: string
+          status: string
+          store_id: string
+          total: number
+          unit_price: number
+          updated_at: string
+        }
+        Insert: {
+          client_id: string
+          client_name?: string | null
+          client_phone: string
+          created_at?: string
+          id?: string
+          product_id?: string | null
+          product_name: string
+          quantity?: number
+          seller_id: string
+          status?: string
+          store_id: string
+          total: number
+          unit_price: number
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string
+          client_name?: string | null
+          client_phone?: string
+          created_at?: string
+          id?: string
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+          seller_id?: string
+          status?: string
+          store_id?: string
+          total?: number
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           category: string | null
@@ -126,6 +243,8 @@ export type Database = {
           is_active: boolean | null
           name: string
           owner_id: string
+          premium_until: string | null
+          trial_ends_at: string | null
           whatsapp: string | null
         }
         Insert: {
@@ -135,6 +254,8 @@ export type Database = {
           is_active?: boolean | null
           name: string
           owner_id: string
+          premium_until?: string | null
+          trial_ends_at?: string | null
           whatsapp?: string | null
         }
         Update: {
@@ -144,6 +265,8 @@ export type Database = {
           is_active?: boolean | null
           name?: string
           owner_id?: string
+          premium_until?: string | null
+          trial_ends_at?: string | null
           whatsapp?: string | null
         }
         Relationships: []
@@ -174,6 +297,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_premium: { Args: { _store_id: string }; Returns: string }
+      advance_order_status: { Args: { _order_id: string }; Returns: string }
       approve_seller_application: {
         Args: { _application_id: string }
         Returns: string
@@ -186,6 +311,11 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      log_contact: { Args: { _product_id: string }; Returns: undefined }
+      place_order: {
+        Args: { _phone: string; _product_id: string; _quantity: number }
+        Returns: string
+      }
       reject_seller_application: {
         Args: { _application_id: string }
         Returns: undefined
