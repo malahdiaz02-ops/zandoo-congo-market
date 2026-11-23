@@ -21,6 +21,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { SellerActivity } from "@/components/zandoo/seller-activity";
+import { PremiumPanel } from "@/components/zandoo/premium-panel";
 import { StatusCard } from "@/components/zandoo/status-card";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, categoryLabel } from "@/lib/categories";
@@ -39,7 +41,7 @@ const overviewQuery = (userId: string) =>
           .limit(1),
         supabase
           .from("stores")
-          .select("id, name, description, whatsapp, is_active")
+          .select("id, name, description, whatsapp, is_active, trial_ends_at, premium_until")
           .eq("owner_id", userId)
           .order("created_at")
           .limit(1)
@@ -127,6 +129,8 @@ function SellerPage() {
           Votre boutique est active. Les clients vous contactent au {store.whatsapp ?? "numéro de votre demande"} sur
           WhatsApp.
         </StatusCard>
+        <PremiumPanel store={store} />
+        <SellerActivity userId={user.id} />
         <ProductForm userId={user.id} storeId={store.id} />
         <ProductList storeId={store.id} />
       </div>

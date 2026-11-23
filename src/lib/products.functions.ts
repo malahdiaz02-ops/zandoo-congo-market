@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
 import { sanitizeSearch } from "@/lib/format";
+import { isPremium } from "@/lib/premium";
 
 export type PublicProduct = {
   id: string;
@@ -13,6 +14,7 @@ export type PublicProduct = {
   imageUrl: string | null;
   storeName: string;
   whatsapp: string | null;
+  premium: boolean;
 };
 
 export const listPublishedProducts = createServerFn({ method: "GET" })
@@ -42,20 +44,31 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
       },
     });
 
-    let query = supabase
-      .from("products")
-      .select("id, name, price, stock, category, image_url, stores!inner(name, whatsapp)")
-      .eq("is_active", true)
-      .order("created_at", { ascending: false })
-      .limit(60);
-    if (data.q) query = query.ilike("name", `%${data.q}%`);
-    if (data.cat) query = query.eq("category", data.cat);
+    const nowIso = new Date().toISOString();
+    const build = () => {
+      let query = supabase
+        .from("products")
+        .select("id, name, price, stock, category, image_url, stores!inner(name, whatsapp, premium_until)")
+        .eq("is_active", true);
+      if (data.q) query = query.ilike("name", `%${data.q}%`);
+      if (data.cat) query = query.eq("category", data.cat);
+      return query;
+    };
 
-    const { data: rows, error } = await query;
+    // Les boutiques Premium passent en premier, puis toutes les nouveautés.
+    const [premiumRes, latestRes] = await Promise.all([
+      build().gt("stores.premium_until", nowIso).order("created_at", { ascending: false }).limit(60),
+      build().order("created_at", { ascending: false }).limit(60),
+    ]);
+    const error = premiumRes.error ?? latestRes.error;
     if (error) {
       console.error("listPublishedProducts", error);
       return { products: [], error: "Impossible de charger les produits pour le moment." };
     }
+    const seen = new Set<string>();
+    const rows = [...premiumRes.data, ...latestRes.data]
+      .filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true)))
+      .slice(0, 60);
 
     const paths = rows.map((r) => r.image_url).filter((p): p is string => !!p);
     const signed = new Map<string, string>();
@@ -79,6 +92,7 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
         imageUrl: r.image_url ? (signed.get(r.image_url) ?? null) : null,
         storeName: r.stores.name,
         whatsapp: r.stores.whatsapp,
+        premium: isPremium(r.stores.premium_until),
       })),
     };
   });
