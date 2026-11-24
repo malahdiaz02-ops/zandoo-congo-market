@@ -48,7 +48,9 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
     const build = () => {
       let query = supabase
         .from("products")
-        .select("id, name, price, stock, category, image_url, stores!inner(name, whatsapp, premium_until)")
+        .select(
+          "id, name, price, stock, category, image_url, stores!inner(name, whatsapp, premium_until)",
+        )
         .eq("is_active", true);
       if (data.q) query = query.ilike("name", `%${data.q}%`);
       if (data.cat) query = query.eq("category", data.cat);
@@ -57,7 +59,10 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
 
     // Les boutiques Premium passent en premier, puis toutes les nouveautés.
     const [premiumRes, latestRes] = await Promise.all([
-      build().gt("stores.premium_until", nowIso).order("created_at", { ascending: false }).limit(60),
+      build()
+        .gt("stores.premium_until", nowIso)
+        .order("created_at", { ascending: false })
+        .limit(60),
       build().order("created_at", { ascending: false }).limit(60),
     ]);
     const error = premiumRes.error ?? latestRes.error;
@@ -66,7 +71,7 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
       return { products: [], error: "Impossible de charger les produits pour le moment." };
     }
     const seen = new Set<string>();
-    const rows = [...premiumRes.data, ...latestRes.data]
+    const rows = [...(premiumRes.data ?? []), ...(latestRes.data ?? [])]
       .filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true)))
       .slice(0, 60);
 

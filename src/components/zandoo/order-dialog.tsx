@@ -21,7 +21,13 @@ import { useAuth } from "@/lib/auth";
 import { formatCDF } from "@/lib/format";
 import type { PublicProduct } from "@/lib/products.functions";
 
-export function OrderDialog({ product, children }: { product: PublicProduct; children: ReactNode }) {
+export function OrderDialog({
+  product,
+  children,
+}: {
+  product: PublicProduct;
+  children: ReactNode;
+}) {
   const { session } = useAuth();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -54,7 +60,8 @@ export function OrderDialog({ product, children }: { product: PublicProduct; chi
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!/^[+0-9 ]{9,20}$/.test(phone.trim())) return void toast.error("Numéro de téléphone invalide (ex : 0812345678)");
+    if (!/^[+0-9 ]{9,20}$/.test(phone.trim()))
+      return void toast.error("Numéro de téléphone invalide (ex : 0812345678)");
     setLoading(true);
     const { error } = await supabase.rpc("place_order", {
       _product_id: product.id,
@@ -94,8 +101,8 @@ export function OrderDialog({ product, children }: { product: PublicProduct; chi
         ) : done ? (
           <div className="space-y-3 text-sm">
             <p>
-              Votre commande est <strong>En attente</strong>. Le vendeur va la confirmer et vous appeler au {phone} pour la
-              livraison.
+              Votre commande est <strong>En attente</strong>. Le vendeur va la confirmer et vous
+              appeler au {phone} pour la livraison.
             </p>
             <Button asChild variant="outline" className="w-full">
               <Link to="/commandes" onClick={() => setOpen(false)}>
@@ -143,11 +150,15 @@ export function OrderDialog({ product, children }: { product: PublicProduct; chi
                 placeholder="0812345678"
                 className="h-11"
               />
-              <p className="text-xs text-muted-foreground">Le vendeur vous appellera sur ce numéro.</p>
+              <p className="text-xs text-muted-foreground">
+                Le vendeur vous appellera sur ce numéro.
+              </p>
             </div>
             <div className="flex items-center justify-between rounded-lg bg-muted px-3 py-2">
               <span className="text-sm">Total</span>
-              <span className="font-display text-lg font-bold text-primary">{formatCDF(product.price * quantity)}</span>
+              <span className="font-display text-lg font-bold text-primary">
+                {formatCDF(product.price * quantity)}
+              </span>
             </div>
             <DialogFooter>
               <Button type="submit" size="lg" className="w-full" disabled={loading}>

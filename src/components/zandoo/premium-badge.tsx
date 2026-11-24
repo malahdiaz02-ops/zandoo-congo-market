@@ -2,7 +2,13 @@ import { Star } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-export function PremiumBadge({ label = "PREMIUM", className }: { label?: string; className?: string }) {
+export function PremiumBadge({
+  label = "PREMIUM",
+  className,
+}: {
+  label?: string;
+  className?: string;
+}) {
   return (
     <span
       className={cn(

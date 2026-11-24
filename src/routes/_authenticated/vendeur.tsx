@@ -19,7 +19,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { SellerActivity } from "@/components/zandoo/seller-activity";
 import { PremiumPanel } from "@/components/zandoo/premium-panel";
@@ -63,7 +69,10 @@ export const Route = createFileRoute("/_authenticated/vendeur")({
   head: () => ({
     meta: [
       { title: "Espace vendeur — Zandoo" },
-      { name: "description", content: "Ouvrez votre boutique Zandoo, suivez votre demande et publiez vos produits." },
+      {
+        name: "description",
+        content: "Ouvrez votre boutique Zandoo, suivez votre demande et publiez vos produits.",
+      },
       { property: "og:title", content: "Espace vendeur — Zandoo" },
       { property: "og:description", content: "Vendez vos produits partout en RDC avec Zandoo." },
       { property: "og:type", content: "website" },
@@ -94,23 +103,29 @@ function SellerPage() {
   if (!application || (application.status === "rejected" && showForm)) {
     content =
       application?.status === "rejected" || showForm ? (
-        <ApplicationForm userId={user.id} profile={data.profile} onDone={() => setShowForm(false)} />
+        <ApplicationForm
+          userId={user.id}
+          profile={data.profile}
+          onDone={() => setShowForm(false)}
+        />
       ) : (
         <BecomeSeller onStart={() => setShowForm(true)} />
       );
   } else if (application.status === "pending") {
     content = (
       <StatusCard status="pending" title="Demande en cours d'examen">
-        Votre demande pour la boutique <strong className="text-foreground">{application.store_name}</strong> a bien été
-        envoyée. Un administrateur Zandoo va la vérifier. Vous pourrez publier vos produits dès qu'elle sera approuvée.
+        Votre demande pour la boutique{" "}
+        <strong className="text-foreground">{application.store_name}</strong> a bien été envoyée. Un
+        administrateur Zandoo va la vérifier. Vous pourrez publier vos produits dès qu'elle sera
+        approuvée.
       </StatusCard>
     );
   } else if (application.status === "rejected") {
     content = (
       <div className="space-y-4">
         <StatusCard status="rejected" title="Demande refusée">
-          Votre demande pour <strong className="text-foreground">{application.store_name}</strong> n'a pas été acceptée.
-          Vérifiez vos informations et envoyez une nouvelle demande.
+          Votre demande pour <strong className="text-foreground">{application.store_name}</strong>{" "}
+          n'a pas été acceptée. Vérifiez vos informations et envoyez une nouvelle demande.
         </StatusCard>
         <Button onClick={() => setShowForm(true)}>Refaire une demande</Button>
       </div>
@@ -118,16 +133,16 @@ function SellerPage() {
   } else if (!store || !store.is_active) {
     content = (
       <StatusCard status="rejected" title="Boutique suspendue">
-        Votre boutique est momentanément suspendue par l'administration Zandoo. Vos produits ne sont plus visibles.
-        Contactez-nous pour la réactiver.
+        Votre boutique est momentanément suspendue par l'administration Zandoo. Vos produits ne sont
+        plus visibles. Contactez-nous pour la réactiver.
       </StatusCard>
     );
   } else {
     content = (
       <div className="space-y-6">
         <StatusCard status="approved" title={store.name}>
-          Votre boutique est active. Les clients vous contactent au {store.whatsapp ?? "numéro de votre demande"} sur
-          WhatsApp.
+          Votre boutique est active. Les clients vous contactent au{" "}
+          {store.whatsapp ?? "numéro de votre demande"} sur WhatsApp.
         </StatusCard>
         <PremiumPanel store={store} />
         <SellerActivity userId={user.id} />
@@ -152,14 +167,21 @@ function BecomeSeller({ onStart }: { onStart: () => void }) {
         <Store className="mb-3 size-10 text-accent" aria-hidden="true" />
         <h2 className="text-2xl font-extrabold">Vendez sur Zandoo</h2>
         <p className="mt-1 text-brand-deep-foreground/80">
-          Présentez vos produits à des milliers de clients en RDC. Ils vous contactent directement sur WhatsApp.
+          Présentez vos produits à des milliers de clients en RDC. Ils vous contactent directement
+          sur WhatsApp.
         </p>
       </div>
       <div className="space-y-4 p-6">
         <ol className="space-y-2 text-sm">
-          <li><strong>1.</strong> Remplissez votre demande (2 minutes).</li>
-          <li><strong>2.</strong> L'équipe Zandoo vérifie et approuve votre boutique.</li>
-          <li><strong>3.</strong> Publiez vos produits avec photo, prix et stock.</li>
+          <li>
+            <strong>1.</strong> Remplissez votre demande (2 minutes).
+          </li>
+          <li>
+            <strong>2.</strong> L'équipe Zandoo vérifie et approuve votre boutique.
+          </li>
+          <li>
+            <strong>3.</strong> Publiez vos produits avec photo, prix et stock.
+          </li>
         </ol>
         <Button size="lg" className="w-full sm:w-auto" onClick={onStart}>
           Devenir Vendeur
@@ -200,7 +222,8 @@ function ApplicationForm({
       phone: f.get("phone"),
       store_description: f.get("store_description") ?? "",
     });
-    if (!parsed.success) return void toast.error(parsed.error.issues[0]?.message ?? "Formulaire invalide");
+    if (!parsed.success)
+      return void toast.error(parsed.error.issues[0]?.message ?? "Formulaire invalide");
     setLoading(true);
     const { error } = await supabase.from("seller_applications").insert({
       user_id: userId,
@@ -213,7 +236,9 @@ function ApplicationForm({
     if (error) {
       console.error(error);
       return void toast.error(
-        error.code === "23505" ? "Vous avez déjà une demande en cours." : "Envoi impossible. Réessayez.",
+        error.code === "23505"
+          ? "Vous avez déjà une demande en cours."
+          : "Envoi impossible. Réessayez.",
       );
     }
     toast.success("Demande envoyée ! Nous vous répondons rapidement.");
@@ -222,15 +247,31 @@ function ApplicationForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm" noValidate>
+    <form
+      onSubmit={onSubmit}
+      className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm"
+      noValidate
+    >
       <div>
         <h2 className="text-xl font-bold">Demande pour devenir vendeur</h2>
-        <p className="text-sm text-muted-foreground">Ces informations seront vérifiées par l'équipe Zandoo.</p>
+        <p className="text-sm text-muted-foreground">
+          Ces informations seront vérifiées par l'équipe Zandoo.
+        </p>
       </div>
       <FormField label="Nom de la boutique" htmlFor="store_name">
-        <Input id="store_name" name="store_name" maxLength={80} placeholder="Ex : Mama Pagnes Kinshasa" className="h-11" />
+        <Input
+          id="store_name"
+          name="store_name"
+          maxLength={80}
+          placeholder="Ex : Mama Pagnes Kinshasa"
+          className="h-11"
+        />
       </FormField>
-      <FormField label="Téléphone WhatsApp" htmlFor="phone" hint="Les clients vous contacteront sur ce numéro.">
+      <FormField
+        label="Téléphone WhatsApp"
+        htmlFor="phone"
+        hint="Les clients vous contacteront sur ce numéro."
+      >
         <Input
           id="phone"
           name="phone"
@@ -288,13 +329,22 @@ function FormField({
 
 const productSchema = z.object({
   name: z.string().trim().min(2, "Entrez le nom du produit").max(120),
-  price: z.coerce.number({ invalid_type_error: "Prix invalide" }).positive("Le prix doit être supérieur à 0").max(1_000_000_000),
+  price: z.coerce
+    .number({ invalid_type_error: "Prix invalide" })
+    .positive("Le prix doit être supérieur à 0")
+    .max(1_000_000_000),
   stock: z.coerce.number().int("Stock invalide").min(0, "Stock invalide").max(1_000_000),
-  category: z.string().refine((v) => CATEGORIES.some((c) => c.slug === v), "Choisissez une catégorie"),
+  category: z
+    .string()
+    .refine((v) => CATEGORIES.some((c) => c.slug === v), "Choisissez une catégorie"),
   description: z.string().trim().max(2000),
 });
 
-const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+const IMAGE_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
 
 function ProductForm({ userId, storeId }: { userId: string; storeId: string }) {
   const queryClient = useQueryClient();
@@ -328,12 +378,15 @@ function ProductForm({ userId, storeId }: { userId: string; storeId: string }) {
       category,
       description: f.get("description") ?? "",
     });
-    if (!parsed.success) return void toast.error(parsed.error.issues[0]?.message ?? "Formulaire invalide");
+    if (!parsed.success)
+      return void toast.error(parsed.error.issues[0]?.message ?? "Formulaire invalide");
     if (!file) return void toast.error("Ajoutez une photo du produit.");
 
     setLoading(true);
     const path = `${userId}/${crypto.randomUUID()}.${IMAGE_TYPES[file.type]}`;
-    const upload = await supabase.storage.from("product-images").upload(path, file, { contentType: file.type });
+    const upload = await supabase.storage
+      .from("product-images")
+      .upload(path, file, { contentType: file.type });
     if (upload.error) {
       setLoading(false);
       console.error(upload.error);
@@ -364,7 +417,11 @@ function ProductForm({ userId, storeId }: { userId: string; storeId: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm" noValidate>
+    <form
+      onSubmit={onSubmit}
+      className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm"
+      noValidate
+    >
       <div className="flex items-center gap-2">
         <PackagePlus className="size-5 text-primary" aria-hidden="true" />
         <h2 className="text-xl font-bold">Ajouter un produit</h2>
@@ -393,14 +450,38 @@ function ProductForm({ userId, storeId }: { userId: string; storeId: string }) {
       />
 
       <FormField label="Nom du produit" htmlFor="p-name">
-        <Input id="p-name" name="name" maxLength={120} placeholder="Ex : Samsung Galaxy A15" className="h-11" />
+        <Input
+          id="p-name"
+          name="name"
+          maxLength={120}
+          placeholder="Ex : Samsung Galaxy A15"
+          className="h-11"
+        />
       </FormField>
       <div className="grid grid-cols-2 gap-3">
         <FormField label="Prix (CDF)" htmlFor="p-price">
-          <Input id="p-price" name="price" type="number" inputMode="numeric" min={1} step={1} placeholder="150000" className="h-11" />
+          <Input
+            id="p-price"
+            name="price"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            step={1}
+            placeholder="150000"
+            className="h-11"
+          />
         </FormField>
         <FormField label="Stock" htmlFor="p-stock">
-          <Input id="p-stock" name="stock" type="number" inputMode="numeric" min={0} step={1} defaultValue={1} className="h-11" />
+          <Input
+            id="p-stock"
+            name="stock"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={1}
+            defaultValue={1}
+            className="h-11"
+          />
         </FormField>
       </div>
       <FormField label="Catégorie" htmlFor="p-category">
@@ -418,7 +499,13 @@ function ProductForm({ userId, storeId }: { userId: string; storeId: string }) {
         </Select>
       </FormField>
       <FormField label="Description (facultatif)" htmlFor="p-desc">
-        <Textarea id="p-desc" name="description" maxLength={2000} rows={3} placeholder="État, taille, couleur, livraison…" />
+        <Textarea
+          id="p-desc"
+          name="description"
+          maxLength={2000}
+          rows={3}
+          placeholder="État, taille, couleur, livraison…"
+        />
       </FormField>
       <Button type="submit" size="lg" className="w-full" disabled={loading}>
         {loading && <Loader2 className="animate-spin" />} Publier le produit
@@ -441,10 +528,15 @@ function ProductList({ storeId }: { storeId: string }) {
       const paths = data.map((p) => p.image_url).filter((p): p is string => !!p);
       const signed = new Map<string, string>();
       if (paths.length) {
-        const { data: urls } = await supabase.storage.from("product-images").createSignedUrls(paths, 3600);
+        const { data: urls } = await supabase.storage
+          .from("product-images")
+          .createSignedUrls(paths, 3600);
         for (const u of urls ?? []) if (u.path && u.signedUrl) signed.set(u.path, u.signedUrl);
       }
-      return data.map((p) => ({ ...p, preview: p.image_url ? (signed.get(p.image_url) ?? null) : null }));
+      return data.map((p) => ({
+        ...p,
+        preview: p.image_url ? (signed.get(p.image_url) ?? null) : null,
+      }));
     },
   });
 
@@ -491,7 +583,9 @@ function ProductList({ storeId }: { storeId: string }) {
           {products.map((p) => (
             <li key={p.id} className="flex gap-3 rounded-xl border bg-card p-3 shadow-sm">
               <div className="size-20 shrink-0 overflow-hidden rounded-lg bg-muted">
-                {p.preview && <img src={p.preview} alt={p.name} className="size-full object-cover" />}
+                {p.preview && (
+                  <img src={p.preview} alt={p.name} className="size-full object-cover" />
+                )}
               </div>
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex items-start justify-between gap-2">
@@ -507,7 +601,9 @@ function ProductList({ storeId }: { storeId: string }) {
                   </span>
                 </div>
                 <p className="font-display font-bold text-primary">{formatCDF(Number(p.price))}</p>
-                <p className="text-xs text-muted-foreground">{categoryLabel(p.category) ?? "Sans catégorie"}</p>
+                <p className="text-xs text-muted-foreground">
+                  {categoryLabel(p.category) ?? "Sans catégorie"}
+                </p>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <label className="flex items-center gap-1.5 text-xs">
                     Stock
@@ -520,23 +616,36 @@ function ProductList({ storeId }: { storeId: string }) {
                       className="h-8 w-20"
                     />
                   </label>
-                  <Button size="sm" variant="outline" onClick={() => void toggle(p.id, !p.is_active)}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void toggle(p.id, !p.is_active)}
+                  >
                     {p.is_active ? <EyeOff /> : <Eye />} {p.is_active ? "Masquer" : "Publier"}
                   </Button>
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button size="sm" variant="ghost" className="text-destructive" aria-label={`Supprimer ${p.name}`}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-destructive"
+                        aria-label={`Supprimer ${p.name}`}
+                      >
                         <Trash2 />
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
                         <AlertDialogTitle>Supprimer ce produit ?</AlertDialogTitle>
-                        <AlertDialogDescription>« {p.name} » sera retiré définitivement de votre boutique.</AlertDialogDescription>
+                        <AlertDialogDescription>
+                          « {p.name} » sera retiré définitivement de votre boutique.
+                        </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
                         <AlertDialogCancel>Annuler</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => void remove(p.id, p.image_url)}>Supprimer</AlertDialogAction>
+                        <AlertDialogAction onClick={() => void remove(p.id, p.image_url)}>
+                          Supprimer
+                        </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>

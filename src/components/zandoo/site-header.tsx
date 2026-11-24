@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { LogIn, LogOut, ShieldCheck, Store } from "lucide-react";
+import { LogIn, LogOut, ShieldCheck, ShoppingBag, Store } from "lucide-react";
 
 import { useAuth } from "@/lib/auth";
 import { Logo } from "./logo";
@@ -15,12 +15,30 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
         <Logo />
         <nav className="flex items-center gap-1" aria-label="Navigation principale">
-          <Link to="/vendeur" className={navItem} activeProps={{ className: "bg-brand-deep-foreground/10" }}>
+          <Link
+            to="/vendeur"
+            className={navItem}
+            activeProps={{ className: "bg-brand-deep-foreground/10" }}
+          >
             <Store className="size-5 sm:size-4" />
             <span>Vendre</span>
           </Link>
+          {ready && session && (
+            <Link
+              to="/commandes"
+              className={navItem}
+              activeProps={{ className: "bg-brand-deep-foreground/10" }}
+            >
+              <ShoppingBag className="size-5 sm:size-4" />
+              <span>Commandes</span>
+            </Link>
+          )}
           {isAdmin && (
-            <Link to="/admin" className={navItem} activeProps={{ className: "bg-brand-deep-foreground/10" }}>
+            <Link
+              to="/admin"
+              className={navItem}
+              activeProps={{ className: "bg-brand-deep-foreground/10" }}
+            >
               <ShieldCheck className="size-5 sm:size-4" />
               <span>Admin</span>
             </Link>

@@ -41,11 +41,18 @@ export function PremiumPanel({
       <div
         className={cn(
           "flex items-start gap-3 p-4",
-          plan.kind === "premium" ? "bg-premium/20" : plan.kind === "expired" ? "bg-destructive/10" : "bg-secondary",
+          plan.kind === "premium"
+            ? "bg-premium/20"
+            : plan.kind === "expired"
+              ? "bg-destructive/10"
+              : "bg-secondary",
         )}
       >
         <Crown
-          className={cn("mt-0.5 size-6 shrink-0", plan.kind === "premium" ? "text-premium-foreground" : "text-primary")}
+          className={cn(
+            "mt-0.5 size-6 shrink-0",
+            plan.kind === "premium" ? "text-premium-foreground" : "text-primary",
+          )}
           aria-hidden="true"
         />
         <div className="min-w-0 space-y-1">
@@ -59,7 +66,11 @@ export function PremiumPanel({
           </div>
           {plan.kind === "premium" && (
             <p className="text-sm">
-              Premium actif : <strong>{plan.daysLeft} jour{plan.daysLeft > 1 ? "s" : ""} restant{plan.daysLeft > 1 ? "s" : ""}</strong>
+              Premium actif :{" "}
+              <strong>
+                {plan.daysLeft} jour{plan.daysLeft > 1 ? "s" : ""} restant
+                {plan.daysLeft > 1 ? "s" : ""}
+              </strong>
               . Votre boutique apparaît en premier sur l'accueil.
             </p>
           )}
@@ -67,14 +78,15 @@ export function PremiumPanel({
             <p className="text-sm">
               Essai gratuit :{" "}
               <strong className="text-primary">
-                {plan.daysLeft} jour{plan.daysLeft > 1 ? "s" : ""} restant{plan.daysLeft > 1 ? "s" : ""}
+                {plan.daysLeft} jour{plan.daysLeft > 1 ? "s" : ""} restant
+                {plan.daysLeft > 1 ? "s" : ""}
               </strong>
             </p>
           )}
           {plan.kind === "expired" && (
             <p className="text-sm font-medium">
-              Votre essai gratuit est terminé. Passez Premium à 22 000 CDF / mois pour continuer à vendre et avoir plus
-              de clients.
+              Votre essai gratuit est terminé. Passez Premium à 22 000 CDF / mois pour continuer à
+              vendre et avoir plus de clients.
             </p>
           )}
         </div>
@@ -83,7 +95,10 @@ export function PremiumPanel({
       <div className="space-y-4 p-4">
         <ul className="grid gap-2 sm:grid-cols-3">
           {PERKS.map((p) => (
-            <li key={p.text} className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 text-sm font-medium">
+            <li
+              key={p.text}
+              className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 text-sm font-medium"
+            >
               <p.icon className="size-4 shrink-0 text-premium-foreground" aria-hidden="true" />
               {p.text}
             </li>
@@ -92,7 +107,10 @@ export function PremiumPanel({
 
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="accent" className="h-14 w-full rounded-xl text-base font-extrabold shadow-md">
+            <Button
+              variant="accent"
+              className="h-14 w-full rounded-xl text-base font-extrabold shadow-md"
+            >
               ⭐ Devenir Premium - 22 000 CDF / mois
             </Button>
           </DialogTrigger>
@@ -100,8 +118,8 @@ export function PremiumPanel({
             <DialogHeader>
               <DialogTitle>⭐ Devenir Premium</DialogTitle>
               <DialogDescription className="text-base text-foreground">
-                Pour devenir Premium, contactez l'Admin pour payer par Mobile Money, Orange Money, M-Pesa ou Airtel
-                Money. L'Admin activera votre compte après paiement.
+                Pour devenir Premium, contactez l'Admin pour payer par Mobile Money, Orange Money,
+                M-Pesa ou Airtel Money. L'Admin activera votre compte après paiement.
               </DialogDescription>
             </DialogHeader>
             <ul className="space-y-1.5 text-sm">

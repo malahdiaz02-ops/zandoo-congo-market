@@ -11,7 +11,9 @@ export function SellerActivity({ userId }: { userId: string }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("orders")
-        .select("id, product_name, quantity, unit_price, total, client_name, client_phone, status, created_at")
+        .select(
+          "id, product_name, quantity, unit_price, total, client_name, client_phone, status, created_at",
+        )
         .eq("seller_id", userId)
         .order("created_at", { ascending: false })
         .limit(100);
@@ -59,7 +61,9 @@ export function SellerActivity({ userId }: { userId: string }) {
             <OrdersList
               orders={orders.data}
               canAdvance
-              onChanged={() => queryClient.invalidateQueries({ queryKey: ["seller-orders", userId] })}
+              onChanged={() =>
+                queryClient.invalidateQueries({ queryKey: ["seller-orders", userId] })
+              }
             />
           )}
         </TabsContent>

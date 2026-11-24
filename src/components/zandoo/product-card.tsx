@@ -89,7 +89,12 @@ export function ProductCard({ product }: { product: PublicProduct }) {
           </OrderDialog>
           {link ? (
             <Button asChild variant="whatsapp" size="sm" className="w-full">
-              <a href={link} target="_blank" rel="noopener noreferrer" onClick={(e) => void onWhatsApp(e)}>
+              <a
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => void onWhatsApp(e)}
+              >
                 {opening ? <Loader2 className="animate-spin" /> : <MessageCircle />} WhatsApp
               </a>
             </Button>

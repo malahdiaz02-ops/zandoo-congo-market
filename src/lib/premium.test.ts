@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { formatCDF } from "./format";
-import { ADMIN_WHATSAPP, ORDER_STATUS, PREMIUM_PRICE_CDF, TRIAL_DAYS, adminWhatsappLink, daysLeft, sellerPlan } from "./premium";
+import {
+  ADMIN_WHATSAPP,
+  ORDER_STATUS,
+  PREMIUM_PRICE_CDF,
+  TRIAL_DAYS,
+  adminWhatsappLink,
+  daysLeft,
+  sellerPlan,
+} from "./premium";
 
 const now = new Date("2026-11-23T08:00:00Z");
 const inDays = (d: number) => new Date(now.getTime() + d * 86_400_000).toISOString();
@@ -14,16 +22,24 @@ describe("Premium offer", () => {
 
   it("gives new sellers a 30-day free trial", () => {
     expect(TRIAL_DAYS).toBe(30);
-    expect(sellerPlan({ trial_ends_at: inDays(30), premium_until: null }, now)).toEqual({ kind: "trial", daysLeft: 30 });
+    expect(sellerPlan({ trial_ends_at: inDays(30), premium_until: null }, now)).toEqual({
+      kind: "trial",
+      daysLeft: 30,
+    });
   });
 
   it("ends the trial after 30 days", () => {
-    expect(sellerPlan({ trial_ends_at: inDays(-1), premium_until: null }, now)).toEqual({ kind: "expired" });
+    expect(sellerPlan({ trial_ends_at: inDays(-1), premium_until: null }, now)).toEqual({
+      kind: "expired",
+    });
     expect(daysLeft(inDays(-5), now)).toBe(0);
   });
 
   it("shows Premium while the admin-activated period runs", () => {
-    expect(sellerPlan({ trial_ends_at: inDays(-3), premium_until: inDays(30) }, now)).toEqual({ kind: "premium", daysLeft: 30 });
+    expect(sellerPlan({ trial_ends_at: inDays(-3), premium_until: inDays(30) }, now)).toEqual({
+      kind: "premium",
+      daysLeft: 30,
+    });
   });
 });
 

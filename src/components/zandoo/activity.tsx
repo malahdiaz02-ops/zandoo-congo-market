@@ -10,7 +10,8 @@ import { formatCDF } from "@/lib/format";
 import { ORDER_STATUS, orderStatus, type OrderStatus } from "@/lib/premium";
 import { cn } from "@/lib/utils";
 
-export const dateTime = (d: string | null) => (d ? format(new Date(d), "d MMM yyyy 'à' HH:mm", { locale: fr }) : "");
+export const dateTime = (d: string | null) =>
+  d ? format(new Date(d), "d MMM yyyy 'à' HH:mm", { locale: fr }) : "";
 
 export type ContactRow = {
   id: string;
@@ -40,7 +41,11 @@ function who(c: { client_id: string | null; client_name: string | null }) {
 }
 
 function EmptyList({ text }: { text: string }) {
-  return <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">{text}</p>;
+  return (
+    <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">
+      {text}
+    </p>
+  );
 }
 
 export function ContactsList({ contacts }: { contacts: ContactRow[] }) {
@@ -57,7 +62,8 @@ export function ContactsList({ contacts }: { contacts: ContactRow[] }) {
               <strong>{who(c)}</strong>
               {c.storeName ? (
                 <>
-                  {" "}a contacté <strong>{c.storeName}</strong>
+                  {" "}
+                  a contacté <strong>{c.storeName}</strong>
                 </>
               ) : (
                 " vous a contacté"
@@ -123,7 +129,11 @@ function OrderItem({
     const { error } = await supabase.rpc("advance_order_status", { _order_id: order.id });
     setBusy(false);
     if (error) return void toast.error(error.message || "Modification impossible.");
-    toast.success(step.next ? `Commande ${ORDER_STATUS[step.next].label.toLowerCase()}` : "Commande mise à jour");
+    toast.success(
+      step.next
+        ? `Commande ${ORDER_STATUS[step.next].label.toLowerCase()}`
+        : "Commande mise à jour",
+    );
     await onChanged?.();
   }
 
@@ -140,7 +150,10 @@ function OrderItem({
         {order.storeName && <p>Boutique : {order.storeName}</p>}
         <p className="flex flex-wrap items-center gap-x-2">
           Client : {order.client_name ?? "Client sans nom"}
-          <a href={`tel:${order.client_phone}`} className="inline-flex items-center gap-1 font-medium text-primary">
+          <a
+            href={`tel:${order.client_phone}`}
+            className="inline-flex items-center gap-1 font-medium text-primary"
+          >
             <Phone className="size-3.5" aria-hidden="true" /> {order.client_phone}
           </a>
         </p>

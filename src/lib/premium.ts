@@ -17,14 +17,15 @@ export function daysLeft(until: string | null | undefined, now: Date = new Date(
   return Math.ceil(ms / DAY_MS);
 }
 
-export function isPremium(premiumUntil: string | null | undefined, now: Date = new Date()): boolean {
+export function isPremium(
+  premiumUntil: string | null | undefined,
+  now: Date = new Date(),
+): boolean {
   return daysLeft(premiumUntil, now) > 0;
 }
 
 export type SellerPlan =
-  | { kind: "premium"; daysLeft: number }
-  | { kind: "trial"; daysLeft: number }
-  | { kind: "expired" };
+  { kind: "premium"; daysLeft: number } | { kind: "trial"; daysLeft: number } | { kind: "expired" };
 
 /** Premium wins over the trial; once both are over the trial is "expired". */
 export function sellerPlan(
@@ -47,7 +48,10 @@ export function adminWhatsappLink(storeName?: string): string {
 
 export type OrderStatus = "en_attente" | "confirmee" | "livree";
 
-export const ORDER_STATUS: Record<OrderStatus, { label: string; next: OrderStatus | null; action: string | null }> = {
+export const ORDER_STATUS: Record<
+  OrderStatus,
+  { label: string; next: OrderStatus | null; action: string | null }
+> = {
   en_attente: { label: "En attente", next: "confirmee", action: "Confirmer" },
   confirmee: { label: "Confirmée", next: "livree", action: "Marquer livrée" },
   livree: { label: "Livrée", next: null, action: null },
