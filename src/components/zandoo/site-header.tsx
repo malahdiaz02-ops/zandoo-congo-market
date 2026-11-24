@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { Logo } from "./logo";
 
 const navItem =
-  "flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium text-brand-deep-foreground/85 transition-colors hover:bg-brand-deep-foreground/10 hover:text-brand-deep-foreground sm:flex-row sm:gap-2 sm:px-3 sm:py-2 sm:text-sm";
+  "flex flex-col items-center gap-0.5 rounded-lg px-1.5 py-1 text-[11px] font-medium text-brand-deep-foreground/85 transition-colors hover:bg-brand-deep-foreground/10 hover:text-brand-deep-foreground sm:flex-row sm:gap-2 sm:px-3 sm:py-2 sm:text-sm";
 
 export function SiteHeader() {
   const { session, ready, isAdmin, signOut } = useAuth();
