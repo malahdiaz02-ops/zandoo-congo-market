@@ -13,3 +13,6 @@
 - [x] Vendeur : ses contacts et commandes, essai 30 jours, bouton Premium 22 000 CDF, Parler à l'Admin (+243817689688)
 - [x] Accueil : boutiques Premium en premier avec badge doré
 - [x] Fin d'essai : message seulement (confirmé), rien n'est bloqué
+- [ ] Recherche pro en direct (nom, description, boutique, catégorie, commune) + filtres Catégorie / Prix / Commune / Premium
+- [ ] Scanner Photo (prendre une photo / galerie → produits similaires par catégorie + mots-clés)
+- [ ] Commune des boutiques (accord donné) : choix dans l'Espace Vendeur

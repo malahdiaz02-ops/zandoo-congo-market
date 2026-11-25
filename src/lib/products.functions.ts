@@ -2,8 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
+import { isCategory } from "@/lib/categories";
 import { sanitizeSearch } from "@/lib/format";
 import { isPremium } from "@/lib/premium";
+import { matchCategories, rankProducts, relevance, searchWords, type PriceSort } from "@/lib/search";
 
 export type PublicProduct = {
   id: string;
@@ -17,11 +19,30 @@ export type PublicProduct = {
   premium: boolean;
 };
 
+export type CatalogInput = {
+  q?: string;
+  cat?: string;
+  tri?: string;
+  /** "0" turns off "Boutique Premium en premier". */
+  premium?: string;
+  /** "1" = photo scanner: keep the category, use the words only to rank. */
+  photo?: string;
+};
+
+const MAX_RESULTS = 60;
+
 export const listPublishedProducts = createServerFn({ method: "GET" })
-  .inputValidator((input: { q?: string; cat?: string }) => ({
-    q: sanitizeSearch(String(input?.q ?? "")),
-    cat: String(input?.cat ?? "").slice(0, 40),
-  }))
+  .inputValidator((input: CatalogInput) => {
+    const cat = String(input?.cat ?? "").slice(0, 40);
+    const tri = input?.tri === "prix-asc" || input?.tri === "prix-desc" ? input.tri : undefined;
+    return {
+      q: sanitizeSearch(String(input?.q ?? "")).replace(/["'.:]/g, " ").trim(),
+      cat: isCategory(cat) ? cat : "",
+      tri: tri as PriceSort,
+      premiumFirst: input?.premium !== "0",
+      photo: input?.photo === "1",
+    };
+  })
   .handler(async ({ data }): Promise<{ products: PublicProduct[]; error: string | null }> => {
     const url = process.env["SUPABASE_URL"];
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"];
@@ -44,38 +65,76 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
       },
     });
 
+    const words = searchWords(data.q);
+    const wordCats = matchCategories(data.q);
+    // Photo scanner with a chosen category: show the whole category, words only rank.
+    const filterByWords = words.length > 0 && !(data.photo && data.cat);
+
+    // Shops whose name matches a word ("Gombe Shop", "Collin iphone").
+    let storeIds: string[] = [];
+    if (filterByWords) {
+      const { data: stores, error } = await supabase
+        .from("stores")
+        .select("id")
+        .or(words.map((w) => `name.ilike.*${w}*`).join(","))
+        .limit(100);
+      if (error) console.error("search stores", error);
+      storeIds = (stores ?? []).map((s) => s.id);
+    }
+
     const nowIso = new Date().toISOString();
     const build = () => {
       let query = supabase
         .from("products")
         .select(
-          "id, name, price, stock, category, image_url, stores!inner(name, whatsapp, premium_until)",
+          "id, name, description, price, stock, category, image_url, created_at, stores!inner(name, whatsapp, premium_until)",
         )
         .eq("is_active", true);
-      if (data.q) query = query.ilike("name", `%${data.q}%`);
       if (data.cat) query = query.eq("category", data.cat);
-      return query;
+      if (filterByWords) {
+        const ors = words.flatMap((w) => [`name.ilike.*${w}*`, `description.ilike.*${w}*`]);
+        if (wordCats.length > 0) ors.push(`category.in.(${wordCats.join(",")})`);
+        if (storeIds.length > 0) ors.push(`store_id.in.(${storeIds.join(",")})`);
+        query = query.or(ors.join(","));
+      }
+      return data.tri
+        ? query.order("price", { ascending: data.tri === "prix-asc" })
+        : query.order("created_at", { ascending: false });
     };
 
-    // Les boutiques Premium passent en premier, puis toutes les nouveautés.
+    // Premium shops are fetched separately so they are never cut by the limit.
     const [premiumRes, latestRes] = await Promise.all([
-      build()
-        .gt("stores.premium_until", nowIso)
-        .order("created_at", { ascending: false })
-        .limit(60),
-      build().order("created_at", { ascending: false }).limit(60),
+      data.premiumFirst
+        ? build().gt("stores.premium_until", nowIso).limit(MAX_RESULTS)
+        : Promise.resolve({ data: [], error: null }),
+      build().limit(200),
     ]);
     const error = premiumRes.error ?? latestRes.error;
     if (error) {
       console.error("listPublishedProducts", error);
       return { products: [], error: "Impossible de charger les produits pour le moment." };
     }
-    const seen = new Set<string>();
-    const rows = [...(premiumRes.data ?? []), ...(latestRes.data ?? [])]
-      .filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true)))
-      .slice(0, 60);
 
-    const paths = rows.map((r) => r.image_url).filter((p): p is string => !!p);
+    const seen = new Set<string>();
+    const rows = [...(premiumRes.data ?? []), ...(latestRes.data ?? [])].filter((r) =>
+      seen.has(r.id) ? false : (seen.add(r.id), true),
+    );
+    const ranked = rankProducts(
+      rows.map((r) => ({
+        row: r,
+        price: Number(r.price),
+        premium: isPremium(r.stores.premium_until),
+        createdAt: r.created_at ?? "",
+        score: relevance(
+          { name: r.name, description: r.description, storeName: r.stores.name, category: r.category },
+          words,
+          data.photo ? [data.cat, ...wordCats] : wordCats,
+        ),
+      })),
+      { sort: data.tri, premiumFirst: data.premiumFirst },
+    ).slice(0, MAX_RESULTS);
+
+    const paths = ranked.map((r) => r.row.image_url).filter((p): p is string => !!p);
     const signed = new Map<string, string>();
     if (paths.length > 0) {
       const { data: urls } = await supabase.storage
@@ -88,16 +147,16 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
 
     return {
       error: null,
-      products: rows.map((r) => ({
+      products: ranked.map(({ row: r, price, premium }) => ({
         id: r.id,
         name: r.name,
-        price: Number(r.price),
+        price,
         stock: r.stock,
         category: r.category,
         imageUrl: r.image_url ? (signed.get(r.image_url) ?? null) : null,
         storeName: r.stores.name,
         whatsapp: r.stores.whatsapp,
-        premium: isPremium(r.stores.premium_until),
+        premium,
       })),
     };
   });
