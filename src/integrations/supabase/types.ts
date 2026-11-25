@@ -237,6 +237,7 @@ export type Database = {
       }
       stores: {
         Row: {
+          commune: string | null
           created_at: string | null
           description: string | null
           id: string
@@ -248,6 +249,7 @@ export type Database = {
           whatsapp: string | null
         }
         Insert: {
+          commune?: string | null
           created_at?: string | null
           description?: string | null
           id?: string
@@ -259,6 +261,7 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
+          commune?: string | null
           created_at?: string | null
           description?: string | null
           id?: string

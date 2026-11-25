@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
 import { isCategory } from "@/lib/categories";
+import { isCommune } from "@/lib/communes";
 import { sanitizeSearch } from "@/lib/format";
 import { isPremium } from "@/lib/premium";
 import { matchCategories, rankProducts, relevance, searchWords, type PriceSort } from "@/lib/search";
@@ -15,6 +16,7 @@ export type PublicProduct = {
   category: string | null;
   imageUrl: string | null;
   storeName: string;
+  commune: string | null;
   whatsapp: string | null;
   premium: boolean;
 };
@@ -25,6 +27,7 @@ export type CatalogInput = {
   tri?: string;
   /** "0" turns off "Boutique Premium en premier". */
   premium?: string;
+  commune?: string;
   /** "1" = photo scanner: keep the category, use the words only to rank. */
   photo?: string;
 };
@@ -38,6 +41,7 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
     return {
       q: sanitizeSearch(String(input?.q ?? "")).replace(/["'.:]/g, " ").trim(),
       cat: isCategory(cat) ? cat : "",
+      commune: isCommune(input?.commune) ? String(input.commune) : "",
       tri: tri as PriceSort,
       premiumFirst: input?.premium !== "0",
       photo: input?.photo === "1",
@@ -76,7 +80,7 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
       const { data: stores, error } = await supabase
         .from("stores")
         .select("id")
-        .or(words.map((w) => `name.ilike.*${w}*`).join(","))
+        .or(words.flatMap((w) => [`name.ilike.*${w}*`, `commune.ilike.*${w}*`]).join(","))
         .limit(100);
       if (error) console.error("search stores", error);
       storeIds = (stores ?? []).map((s) => s.id);
@@ -87,10 +91,11 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
       let query = supabase
         .from("products")
         .select(
-          "id, name, description, price, stock, category, image_url, created_at, stores!inner(name, whatsapp, premium_until)",
+          "id, name, description, price, stock, category, image_url, created_at, stores!inner(name, whatsapp, premium_until, commune)",
         )
         .eq("is_active", true);
       if (data.cat) query = query.eq("category", data.cat);
+      if (data.commune) query = query.eq("stores.commune", data.commune);
       if (filterByWords) {
         const ors = words.flatMap((w) => [`name.ilike.*${w}*`, `description.ilike.*${w}*`]);
         if (wordCats.length > 0) ors.push(`category.in.(${wordCats.join(",")})`);
@@ -126,7 +131,7 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
         premium: isPremium(r.stores.premium_until),
         createdAt: r.created_at ?? "",
         score: relevance(
-          { name: r.name, description: r.description, storeName: r.stores.name, category: r.category },
+          { name: r.name, description: r.description, storeName: r.stores.name, commune: r.stores.commune, category: r.category },
           words,
           data.photo ? [data.cat, ...wordCats] : wordCats,
         ),
@@ -155,6 +160,7 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
         category: r.category,
         imageUrl: r.image_url ? (signed.get(r.image_url) ?? null) : null,
         storeName: r.stores.name,
+        commune: r.stores.commune,
         whatsapp: r.stores.whatsapp,
         premium,
       })),

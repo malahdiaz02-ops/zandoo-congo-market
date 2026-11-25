@@ -26,7 +26,7 @@ async function contactSeller(productId: string, link: string) {
   else window.location.href = link;
 }
 
-export function ProductCard({ product }: { product: PublicProduct }) {
+export function ProductCard({ product, tag }: { product: PublicProduct; tag?: string }) {
   const link = whatsappLink(product.whatsapp, product.name);
   const soldOut = product.stock <= 0;
   const lowStock = !soldOut && product.stock <= 5;
@@ -70,6 +70,11 @@ export function ProductCard({ product }: { product: PublicProduct }) {
             Plus que {product.stock}
           </span>
         )}
+        {tag && (
+          <span className="absolute bottom-2 left-2 rounded-md bg-brand-deep/85 px-2 py-0.5 text-[10px] font-semibold text-brand-deep-foreground">
+            {tag}
+          </span>
+        )}
         {product.premium && <PremiumBadge className="absolute right-2 top-2" />}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
@@ -80,7 +85,10 @@ export function ProductCard({ product }: { product: PublicProduct }) {
         )}
         <h3 className="line-clamp-2 font-sans text-sm font-medium leading-snug">{product.name}</h3>
         <p className="font-display text-lg font-bold text-primary">{formatCDF(product.price)}</p>
-        <p className="truncate text-xs text-muted-foreground">par {product.storeName}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          par {product.storeName}
+          {product.commune ? ` · ${product.commune}` : ""}
+        </p>
         <div className="mt-auto flex flex-col gap-1.5 pt-2">
           <OrderDialog product={product}>
             <Button size="sm" className="w-full" disabled={soldOut}>

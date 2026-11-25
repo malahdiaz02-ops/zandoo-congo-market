@@ -32,6 +32,7 @@ import { PremiumPanel } from "@/components/zandoo/premium-panel";
 import { StatusCard } from "@/components/zandoo/status-card";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, categoryLabel } from "@/lib/categories";
+import { COMMUNES } from "@/lib/communes";
 import { formatCDF } from "@/lib/format";
 
 const overviewQuery = (userId: string) =>
@@ -47,7 +48,7 @@ const overviewQuery = (userId: string) =>
           .limit(1),
         supabase
           .from("stores")
-          .select("id, name, description, whatsapp, is_active, trial_ends_at, premium_until")
+          .select("id, name, description, whatsapp, is_active, trial_ends_at, premium_until, commune")
           .eq("owner_id", userId)
           .order("created_at")
           .limit(1)
@@ -144,6 +145,7 @@ function SellerPage() {
           Votre boutique est active. Les clients vous contactent au{" "}
           {store.whatsapp ?? "numéro de votre demande"} sur WhatsApp.
         </StatusCard>
+        <CommunePicker storeId={store.id} userId={user.id} value={store.commune} />
         <PremiumPanel store={store} />
         <SellerActivity userId={user.id} />
         <ProductForm userId={user.id} storeId={store.id} />
@@ -656,5 +658,45 @@ function ProductList({ storeId }: { storeId: string }) {
         </ul>
       )}
     </section>
+  );
+}
+
+function CommunePicker({ storeId, userId, value }: { storeId: string; userId: string; value: string | null }) {
+  const qc = useQueryClient();
+  const [saving, setSaving] = useState(false);
+
+  async function save(next: string) {
+    setSaving(true);
+    const { error } = await supabase.from("stores").update({ commune: next }).eq("id", storeId);
+    setSaving(false);
+    if (error) {
+      toast.error("Impossible d'enregistrer la commune.");
+      return;
+    }
+    toast.success(`Commune enregistrée : ${next}`);
+    await qc.invalidateQueries({ queryKey: ["seller-overview", userId] });
+  }
+
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p className="font-semibold">Commune de la boutique</p>
+        <p className="text-sm text-muted-foreground">
+          {value ? "Les clients vous trouvent avec le filtre Commune." : "Choisissez-la pour apparaître dans le filtre Commune."}
+        </p>
+      </div>
+      <Select value={value ?? undefined} onValueChange={(v) => void save(v)} disabled={saving}>
+        <SelectTrigger className="w-full sm:w-52" aria-label="Commune de la boutique">
+          <SelectValue placeholder="Choisir la commune" />
+        </SelectTrigger>
+        <SelectContent>
+          {COMMUNES.map((c) => (
+            <SelectItem key={c} value={c}>
+              {c}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }
