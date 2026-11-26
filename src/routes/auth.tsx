@@ -5,6 +5,14 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -155,7 +163,10 @@ function AuthPage() {
           <TabsContent value="login">
             <form onSubmit={onLogin} className="space-y-4" noValidate>
               <Field id="login-email" name="email" label="Email" type="email" autoComplete="email" />
-              <Field id="login-password" name="password" label="Mot de passe" type="password" autoComplete="current-password" />
+              <div className="space-y-1">
+                <Field id="login-password" name="password" label="Mot de passe" type="password" autoComplete="current-password" />
+                <ForgotPassword />
+              </div>
               <Button type="submit" className="h-11 w-full text-base" disabled={loading}>
                 {loading && <Loader2 className="animate-spin" />} Se connecter
               </Button>
@@ -198,5 +209,59 @@ function Field({
       <Label htmlFor={id}>{label}</Label>
       <Input id={id} className="h-11 text-base" required {...props} />
     </div>
+  );
+}
+
+function ForgotPassword() {
+  const [open, setOpen] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const parsed = z.string().trim().email("Adresse email invalide").max(255).safeParse(new FormData(e.currentTarget).get("email"));
+    if (!parsed.success) return void toast.error(parsed.error.issues[0]?.message ?? "Email invalide");
+    setSending(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setSending(false);
+    if (error && error.message.toLowerCase().includes("rate limit")) {
+      return void toast.error("Trop de tentatives. Patientez quelques minutes.");
+    }
+    // Same message whether or not the account exists.
+    setSent(true);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setSent(false); }}>
+      <DialogTrigger asChild>
+        <button type="button" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+          Mot de passe oublié ?
+        </button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Mot de passe oublié</DialogTitle>
+          <DialogDescription>Entrez votre email pour recevoir un lien de réinitialisation.</DialogDescription>
+        </DialogHeader>
+        {sent ? (
+          <div className="space-y-4 text-center">
+            <MailCheck className="mx-auto size-10 text-primary" aria-hidden="true" />
+            <p className="text-sm">
+              Si cet email existe, un lien de réinitialisation a été envoyé. Vérifiez votre boîte mail et vos spams.
+            </p>
+            <Button className="w-full" variant="outline" onClick={() => setOpen(false)}>Fermer</Button>
+          </div>
+        ) : (
+          <form onSubmit={onSubmit} className="space-y-4" noValidate>
+            <Field id="forgot-email" name="email" label="Email" type="email" autoComplete="email" />
+            <Button type="submit" className="h-11 w-full text-base" disabled={sending}>
+              {sending && <Loader2 className="animate-spin" />} Envoyer le lien
+            </Button>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { LogIn, LogOut, ShieldCheck, ShoppingBag, Store } from "lucide-react";
+import { LogIn, LogOut, Settings, ShieldCheck, ShoppingBag, Store } from "lucide-react";
 
 import { useAuth } from "@/lib/auth";
 import { Logo } from "./logo";
@@ -41,6 +41,16 @@ export function SiteHeader() {
             >
               <ShieldCheck className="size-5 sm:size-4" />
               <span>Admin</span>
+            </Link>
+          )}
+          {ready && session && (
+            <Link
+              to="/parametres"
+              className={navItem}
+              activeProps={{ className: "bg-brand-deep-foreground/10" }}
+            >
+              <Settings className="size-5 sm:size-4" />
+              <span>Paramètres</span>
             </Link>
           )}
           {ready && session ? (
