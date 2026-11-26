@@ -685,7 +685,7 @@ function CommunePicker({ storeId, userId, value }: { storeId: string; userId: st
           {value ? "Les clients vous trouvent avec le filtre Commune." : "Choisissez-la pour apparaître dans le filtre Commune."}
         </p>
       </div>
-      <Select value={value ?? undefined} onValueChange={(v) => void save(v)} disabled={saving}>
+      <Select value={value ?? ""} onValueChange={(v) => void save(v)} disabled={saving}>
         <SelectTrigger className="w-full sm:w-52" aria-label="Commune de la boutique">
           <SelectValue placeholder="Choisir la commune" />
         </SelectTrigger>
