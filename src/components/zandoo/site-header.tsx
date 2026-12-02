@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { LogIn, LogOut, Settings, ShieldCheck, ShoppingBag, Store } from "lucide-react";
 
 import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
 import { Logo } from "./logo";
 
 const navItem =
@@ -16,48 +17,56 @@ export function SiteHeader() {
         <Logo />
         <nav className="flex items-center gap-1" aria-label="Navigation principale">
           <Link
+            aria-label="Vendre"
+            title="Vendre"
             to="/vendeur"
             className={navItem}
             activeProps={{ className: "bg-brand-deep-foreground/10" }}
           >
             <Store className="size-5 sm:size-4" />
-            <span>Vendre</span>
+            <span className={session ? "sr-only sm:not-sr-only" : undefined}>Vendre</span>
           </Link>
           {ready && session && (
             <Link
+              aria-label="Commandes"
+              title="Commandes"
               to="/commandes"
               className={navItem}
               activeProps={{ className: "bg-brand-deep-foreground/10" }}
             >
               <ShoppingBag className="size-5 sm:size-4" />
-              <span>Commandes</span>
+              <span className={session ? "sr-only sm:not-sr-only" : undefined}>Commandes</span>
             </Link>
           )}
           {isAdmin && (
             <Link
+              aria-label="Admin"
+              title="Admin"
               to="/admin"
               className={navItem}
               activeProps={{ className: "bg-brand-deep-foreground/10" }}
             >
               <ShieldCheck className="size-5 sm:size-4" />
-              <span>Admin</span>
+              <span className={session ? "sr-only sm:not-sr-only" : undefined}>Admin</span>
             </Link>
           )}
           {ready && session && (
             <Link
+              aria-label="Paramètres"
+              title="Paramètres"
               to="/parametres"
               className={navItem}
               activeProps={{ className: "bg-brand-deep-foreground/10" }}
             >
               <Settings className="size-5 sm:size-4" />
-              <span>Paramètres</span>
+              <span className={session ? "sr-only sm:not-sr-only" : undefined}>Paramètres</span>
             </Link>
           )}
           {ready && session ? (
-            <button type="button" onClick={() => void signOut()} className={navItem}>
+            <Button variant="ghost" type="button" aria-label="Déconnexion" title="Déconnexion" onClick={() => void signOut()} className={navItem}>
               <LogOut className="size-5 sm:size-4" />
-              <span>Déconnexion</span>
-            </button>
+              <span className="sr-only sm:not-sr-only">Déconnexion</span>
+            </Button>
           ) : (
             <Link to="/auth" className={navItem}>
               <LogIn className="size-5 sm:size-4" />

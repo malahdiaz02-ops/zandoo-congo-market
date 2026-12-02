@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { COMMUNES } from "@/lib/communes";
 import { adminWhatsappLink } from "@/lib/premium";
+import { passwordError } from "@/lib/passwords";
 
 const settingsQuery = (userId: string) =>
   queryOptions({
@@ -23,6 +24,7 @@ const settingsQuery = (userId: string) =>
         supabase.from("stores").select("id, name, commune").eq("owner_id", userId).maybeSingle(),
       ]);
       if (profile.error) throw profile.error;
+      if (store.error) throw store.error;
       return { profile: profile.data, store: store.data };
     },
   });
@@ -62,8 +64,8 @@ function SettingsPage() {
     <div className="mx-auto max-w-2xl space-y-4 px-4 py-6">
       <h1 className="text-2xl font-extrabold sm:text-3xl">Paramètres</h1>
       <AccountSection userId={user.id} fullName={data.profile?.full_name ?? ""} phone={data.profile?.phone ?? ""} />
-      <PasswordSection email={user.email ?? ""} />
-      {(isSeller || data.store) && data.store && (
+      <PasswordSection />
+      {isSeller && data.store && (
         <StoreSection userId={user.id} storeId={data.store.id} storeName={data.store.name} commune={data.store.commune} />
       )}
       <Section icon={HelpCircle} title="Aide">
@@ -97,7 +99,7 @@ function AccountSection({ userId, fullName, phone }: { userId: string; fullName:
     const parsed = accountSchema.safeParse({ full_name: f.get("full_name"), phone: f.get("phone") });
     if (!parsed.success) return void toast.error(parsed.error.issues[0]?.message ?? "Formulaire invalide");
     setSaving(true);
-    const { error } = await supabase.from("profiles").update(parsed.data).eq("id", userId);
+    const { error } = await supabase.from("profiles").update(parsed.data).eq("id", userId).select("id").single();
     setSaving(false);
     if (error) return void toast.error("Impossible d'enregistrer. Réessayez.");
     toast.success("Modifications enregistrées");
@@ -123,7 +125,7 @@ function AccountSection({ userId, fullName, phone }: { userId: string; fullName:
   );
 }
 
-function PasswordSection({ email }: { email: string }) {
+function PasswordSection() {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -135,17 +137,12 @@ function PasswordSection({ email }: { email: string }) {
     const next = String(f.get("next") ?? "");
     const confirm = String(f.get("confirm") ?? "");
     if (!current) return void toast.error("Entrez votre ancien mot de passe.");
-    if (next.length < 8 || next.length > 72) return void toast.error("Le nouveau mot de passe doit avoir au moins 8 caractères.");
-    if (next !== confirm) return void toast.error("Les deux nouveaux mots de passe ne sont pas identiques.");
+    const validation = passwordError(next, confirm);
+    if (validation) return void toast.error(validation);
     setSaving(true);
-    const check = await supabase.auth.signInWithPassword({ email, password: current });
-    if (check.error) {
-      setSaving(false);
-      return void toast.error("Ancien mot de passe incorrect.");
-    }
-    const { error } = await supabase.auth.updateUser({ password: next });
+    const { error } = await supabase.auth.updateUser({ password: next, current_password: current });
     setSaving(false);
-    if (error) return void toast.error("Impossible de changer le mot de passe. Choisissez-en un plus solide.");
+    if (error) return void toast.error("Ancien mot de passe incorrect ou nouveau mot de passe refusé. Réessayez.");
     toast.success("Mot de passe modifié avec succès");
     form.reset();
     setOpen(false);
@@ -199,7 +196,7 @@ function StoreSection({
 
   async function save(next: string) {
     setSaving(true);
-    const { error } = await supabase.from("stores").update({ commune: next }).eq("id", storeId);
+    const { error } = await supabase.from("stores").update({ commune: next }).eq("id", storeId).select("id").single();
     setSaving(false);
     if (error) return void toast.error("Impossible d'enregistrer la commune.");
     toast.success(`Commune enregistrée : ${next}`);
@@ -207,6 +204,7 @@ function StoreSection({
       qc.invalidateQueries({ queryKey: ["settings", userId] }),
       qc.invalidateQueries({ queryKey: ["seller-overview", userId] }),
       qc.invalidateQueries({ queryKey: ["published-products"] }),
+      qc.invalidateQueries({ queryKey: ["admin-stores"] }),
     ]);
   }
 

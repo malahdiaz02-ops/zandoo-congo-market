@@ -4,12 +4,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 
 import { supabase } from "@/integrations/supabase/client";
+import { isRecoveryHash } from "@/lib/passwords";
 
 export type AppRole = "client" | "vendeur" | "admin";
 
 type AuthValue = {
   session: Session | null;
   ready: boolean;
+  recoverySession: boolean;
   roles: AppRole[];
   isAdmin: boolean;
   isSeller: boolean;
@@ -21,16 +23,20 @@ const AuthContext = createContext<AuthValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
+  const [recoverySession, setRecoverySession] = useState(false);
   const router = useRouter();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    if (isRecoveryHash(window.location.hash)) setRecoverySession(true);
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setReady(true);
     });
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      if (event === "PASSWORD_RECOVERY") setRecoverySession(true);
+      if (event === "SIGNED_OUT") setRecoverySession(false);
       setSession(next);
       setReady(true);
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
@@ -66,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         session,
         ready,
+        recoverySession,
         roles,
         isAdmin: roles.includes("admin"),
         isSeller: roles.includes("vendeur"),

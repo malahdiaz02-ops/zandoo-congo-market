@@ -41,3 +41,6 @@ use the editor.
 - The WhatsApp button opens a blank tab on click, awaits `log_contact`, then navigates it to wa.me. Why: the contact must be recorded before WhatsApp opens without the phone blocking the popup.
 - Catalog search (name, description, shop name, commune, category keywords) runs inside `listPublishedProducts` with PostgREST `or` filters, then ranks in JS via `src/lib/search.ts`. Why: no extra DB function needed and ranking stays unit-tested.
 - The photo scanner never uploads the photo: the buyer picks a category/keywords and results come from the same catalog search (`photo=1`). Why: v1 without AI, and buyer photos stay private.
+
+- Password recovery is public at `/reset-password`; only a recovery hash or PASSWORD_RECOVERY event in the single AuthProvider subscriber enables its form, followed by getUser validation. Why: an ordinary signed-in session is not a recovery authorization.
+- Settings stay under the authenticated layout and write only owner profile fields or store commune through RLS; signed-in password changes pass current_password to Supabase Auth. Why: preserve role, approval and Premium protections without extra schema or auth listeners.

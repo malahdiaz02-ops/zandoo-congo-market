@@ -16,3 +16,6 @@
 - [x] Recherche pro en direct (nom, description, boutique, catégorie, commune) + filtres Catégorie / Prix / Commune / Premium
 - [x] Scanner Photo (prendre une photo / galerie → produits similaires par catégorie + mots-clés)
 - [x] Commune des boutiques (accord donné) : choix dans l'Espace Vendeur
+- [x] Mot de passe oublié : email Supabase et page publique de réinitialisation
+- [x] Paramètres : profil, changement de mot de passe, commune vendeur, aide et déconnexion
+- [ ] Livraison réelle du lien email et parcours Paramètres connecté : session Supabase externe indisponible ici ; autoriser les URLs de retour dans Supabase

@@ -219,6 +219,7 @@ function ForgotPassword() {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    e.stopPropagation();
     const parsed = z.string().trim().email("Adresse email invalide").max(255).safeParse(new FormData(e.currentTarget).get("email"));
     if (!parsed.success) return void toast.error(parsed.error.issues[0]?.message ?? "Email invalide");
     setSending(true);
@@ -229,6 +230,7 @@ function ForgotPassword() {
     if (error && error.message.toLowerCase().includes("rate limit")) {
       return void toast.error("Trop de tentatives. Patientez quelques minutes.");
     }
+    if (error) return void toast.error("Impossible d’envoyer le lien pour le moment. Réessayez plus tard.");
     // Same message whether or not the account exists.
     setSent(true);
   }
@@ -236,9 +238,9 @@ function ForgotPassword() {
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setSent(false); }}>
       <DialogTrigger asChild>
-        <button type="button" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+        <Button type="button" variant="link" className="h-auto px-0 py-1 text-sm font-medium text-primary">
           Mot de passe oublié ?
-        </button>
+        </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>

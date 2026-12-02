@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
+import { passwordError } from "@/lib/passwords";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
@@ -25,36 +27,40 @@ export const Route = createFileRoute("/reset-password")({
 
 function ResetPasswordPage() {
   const navigate = useNavigate();
+  const { recoverySession, ready, signOut } = useAuth();
   const [status, setStatus] = useState<"checking" | "ready" | "invalid">("checking");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY" || session) setStatus("ready");
-    });
-    const t = setTimeout(async () => {
-      const { data: s } = await supabase.auth.getSession();
-      setStatus((cur) => (cur === "ready" || s.session ? "ready" : "invalid"));
-    }, 1500);
-    return () => {
-      data.subscription.unsubscribe();
-      clearTimeout(t);
-    };
-  }, []);
+    if (!ready) return;
+    let cancelled = false;
+    async function check() {
+      if (!recoverySession) {
+        setStatus("invalid");
+        return;
+      }
+      const { data, error } = await supabase.auth.getUser();
+      if (!cancelled) setStatus(!error && data.user ? "ready" : "invalid");
+    }
+    void check();
+    return () => { cancelled = true; };
+  }, [ready, recoverySession]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (status !== "ready" || !recoverySession || saving) return;
     const f = new FormData(e.currentTarget);
     const password = String(f.get("password") ?? "");
     const confirm = String(f.get("confirm") ?? "");
-    if (password.length < 8 || password.length > 72) return void toast.error("Au moins 8 caractères.");
-    if (password !== confirm) return void toast.error("Les deux mots de passe ne sont pas identiques.");
+    const validation = passwordError(password, confirm);
+    if (validation) return void toast.error(validation);
     setSaving(true);
     const { error } = await supabase.auth.updateUser({ password });
     setSaving(false);
     if (error) return void toast.error("Impossible de changer le mot de passe. Choisissez-en un plus solide ou redemandez un lien.");
     toast.success("Mot de passe modifié avec succès");
-    void navigate({ to: "/", replace: true });
+    await signOut();
+    void navigate({ to: "/auth", replace: true });
   }
 
   return (
@@ -88,7 +94,7 @@ function ResetPasswordPage() {
               <Input id="rp-confirm" name="confirm" type="password" autoComplete="new-password" className="h-11 text-base" />
             </div>
             <Button type="submit" className="h-11 w-full text-base" disabled={saving}>
-              {saving && <Loader2 className="animate-spin" />} Enregistrer et me connecter
+              {saving && <Loader2 className="animate-spin" />} Enregistrer le nouveau mot de passe
             </Button>
           </form>
         )}
