@@ -26,6 +26,7 @@ export type Database = {
           seller_id: string
           store_id: string
         }
+        ComputedFields: never
         Insert: {
           channel?: string
           client_id?: string | null
@@ -82,6 +83,7 @@ export type Database = {
           unit_price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           client_name?: string | null
@@ -144,6 +146,7 @@ export type Database = {
           stock: number
           store_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string | null
@@ -186,6 +189,7 @@ export type Database = {
           is_admin: boolean | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           full_name?: string | null
@@ -213,6 +217,7 @@ export type Database = {
           store_name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -248,6 +253,7 @@ export type Database = {
           trial_ends_at: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           commune?: string | null
           created_at?: string | null
@@ -281,6 +287,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -313,7 +320,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       log_contact: { Args: { _product_id: string }; Returns: undefined }
       place_order: {
         Args: { _phone: string; _product_id: string; _quantity: number }
