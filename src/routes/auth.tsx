@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { safeRedirect, useAuth } from "@/lib/auth";
+import { leakedPasswordMessage } from "@/lib/passwords";
 
 type AuthSearch = { redirect?: string | undefined };
 
@@ -80,7 +81,7 @@ function AuthPage() {
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword(parsed.data);
     setLoading(false);
-    if (error) return void toast.error(translateAuthError(error.message));
+    if (error) return void toast.error(leakedPasswordMessage(error) ?? translateAuthError(error.message));
     toast.success("Bienvenue sur Zandoo !");
     goNext();
   }
@@ -105,7 +106,7 @@ function AuthPage() {
       },
     });
     setLoading(false);
-    if (error) return void toast.error(translateAuthError(error.message));
+    if (error) return void toast.error(leakedPasswordMessage(error) ?? translateAuthError(error.message));
     if (!data.session) {
       setConfirmEmail(parsed.data.email);
       return;

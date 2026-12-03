@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { passwordError } from "@/lib/passwords";
+import { leakedPasswordMessage, passwordError } from "@/lib/passwords";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
@@ -57,7 +57,12 @@ function ResetPasswordPage() {
     setSaving(true);
     const { error } = await supabase.auth.updateUser({ password });
     setSaving(false);
-    if (error) return void toast.error("Impossible de changer le mot de passe. Choisissez-en un plus solide ou redemandez un lien.");
+    if (error) {
+      return void toast.error(
+        leakedPasswordMessage(error) ??
+          "Impossible de changer le mot de passe. Choisissez-en un plus solide ou redemandez un lien.",
+      );
+    }
     toast.success("Mot de passe modifié avec succès");
     await signOut();
     void navigate({ to: "/auth", replace: true });

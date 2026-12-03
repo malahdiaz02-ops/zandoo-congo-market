@@ -17,6 +17,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedCommandesRouteImport } from './routes/_authenticated/commandes'
 import { Route as AuthenticatedParametresRouteImport } from './routes/_authenticated/parametres'
 import { Route as AuthenticatedVendeurRouteImport } from './routes/_authenticated/vendeur'
+import { Route as ApiPublicProductImageIdRouteImport } from './routes/api/public/product-image/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -57,6 +58,11 @@ const AuthenticatedVendeurRoute = AuthenticatedVendeurRouteImport.update({
   path: '/vendeur',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicProductImageIdRoute = ApiPublicProductImageIdRouteImport.update({
+  id: '/api/public/product-image/$id',
+  path: '/api/public/product-image/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/commandes': typeof AuthenticatedCommandesRoute
   '/parametres': typeof AuthenticatedParametresRoute
   '/vendeur': typeof AuthenticatedVendeurRoute
+  '/api/public/product-image/$id': typeof ApiPublicProductImageIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/commandes': typeof AuthenticatedCommandesRoute
   '/parametres': typeof AuthenticatedParametresRoute
   '/vendeur': typeof AuthenticatedVendeurRoute
+  '/api/public/product-image/$id': typeof ApiPublicProductImageIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/_authenticated/commandes': typeof AuthenticatedCommandesRoute
   '/_authenticated/parametres': typeof AuthenticatedParametresRoute
   '/_authenticated/vendeur': typeof AuthenticatedVendeurRoute
+  '/api/public/product-image/$id': typeof ApiPublicProductImageIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/commandes'
     | '/parametres'
     | '/vendeur'
+    | '/api/public/product-image/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/commandes'
     | '/parametres'
     | '/vendeur'
+    | '/api/public/product-image/$id'
   id:
     | '__root__'
     | '/'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/_authenticated/commandes'
     | '/_authenticated/parametres'
     | '/_authenticated/vendeur'
+    | '/api/public/product-image/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -123,6 +135,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicProductImageIdRoute: typeof ApiPublicProductImageIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -183,6 +196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVendeurRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/product-image/$id': {
+      id: '/api/public/product-image/$id'
+      path: '/api/public/product-image/$id'
+      fullPath: '/api/public/product-image/$id'
+      preLoaderRoute: typeof ApiPublicProductImageIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -208,6 +228,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicProductImageIdRoute: ApiPublicProductImageIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
