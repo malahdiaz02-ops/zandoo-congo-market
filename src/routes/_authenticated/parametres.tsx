@@ -162,7 +162,7 @@ function PasswordSection() {
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           {[
             ["current", "Ancien mot de passe", "current-password"],
-            ["next", "Nouveau mot de passe (8 caractères min.)", "new-password"],
+            ["next", "Nouveau mot de passe (8 caractères min., lettre + chiffre)", "new-password"],
             ["confirm", "Confirmer le nouveau mot de passe", "new-password"],
           ].map(([name, label, ac]) => (
             <div key={name} className="space-y-1.5">

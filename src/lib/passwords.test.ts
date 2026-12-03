@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { LEAKED_PASSWORD_MESSAGE, isRecoveryHash, leakedPasswordMessage, passwordError } from "./passwords";
+import {
+  isRecoveryHash,
+  isStrongPassword,
+  LEAKED_PASSWORD_MESSAGE,
+  leakedPasswordMessage,
+  passwordError,
+  WEAK_PASSWORD_MESSAGE,
+} from "./passwords";
 
 describe("leaked password rejection", () => {
   it("shows the requested French message only for a pwned password", () => {
@@ -17,13 +24,32 @@ describe("leaked password rejection", () => {
 });
 
 describe("password validation", () => {
-  it("rejects mismatching confirmation", () => {
-    expect(passwordError("test-password", "different-password")).not.toBeNull();
-    expect(passwordError("test-password", "test-password")).toBeNull();
+  it("requires at least 8 characters", () => {
+    expect(isStrongPassword("abcd12")).toBe(false);
+    expect(passwordError("abcd12", "abcd12")).toBe(WEAK_PASSWORD_MESSAGE);
+    expect(isStrongPassword("abcd1234")).toBe(true);
   });
-  it("rejects short or excessively long passwords", () => {
-    expect(passwordError("short", "short")).not.toBeNull();
-    expect(passwordError("a".repeat(73), "a".repeat(73))).not.toBeNull();
+
+  it("requires at least one letter", () => {
+    expect(isStrongPassword("12345678")).toBe(false);
+    expect(passwordError("12345678", "12345678")).toBe(WEAK_PASSWORD_MESSAGE);
+  });
+
+  it("requires at least one digit", () => {
+    expect(isStrongPassword("abcdefgh")).toBe(false);
+    expect(passwordError("abcdefgh", "abcdefgh")).toBe(WEAK_PASSWORD_MESSAGE);
+  });
+
+  it("accepts a valid password and rejects mismatching confirmation", () => {
+    expect(passwordError("test-password1", "test-password1")).toBeNull();
+    expect(passwordError("test-password1", "different-password1")).toBe(
+      "Les deux mots de passe ne sont pas identiques.",
+    );
+  });
+
+  it("keeps the existing maximum length", () => {
+    const password = `${"a".repeat(72)}1`;
+    expect(passwordError(password, password)).toBe("Le mot de passe doit contenir au maximum 72 caractères.");
   });
 });
 

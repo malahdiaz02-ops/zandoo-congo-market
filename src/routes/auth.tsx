@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { safeRedirect, useAuth } from "@/lib/auth";
-import { leakedPasswordMessage } from "@/lib/passwords";
+import { isStrongPassword, leakedPasswordMessage, WEAK_PASSWORD_MESSAGE } from "@/lib/passwords";
 
 type AuthSearch = { redirect?: string | undefined };
 
@@ -51,7 +51,10 @@ const signupSchema = z.object({
     .trim()
     .regex(/^[+0-9 ]{9,20}$/, "Numéro invalide (ex : 0812345678)"),
   email: z.string().trim().email("Adresse email invalide").max(255),
-  password: z.string().min(8, "Au moins 8 caractères").max(72),
+  password: z
+    .string()
+    .max(72, "Le mot de passe doit contenir au maximum 72 caractères.")
+    .refine(isStrongPassword, WEAK_PASSWORD_MESSAGE),
 });
 
 function translateAuthError(message: string): string {
@@ -182,7 +185,7 @@ function AuthPage() {
               <Field
                 id="su-password"
                 name="password"
-                label="Mot de passe (8 caractères min.)"
+                label="Mot de passe (8 caractères min., lettre + chiffre)"
                 type="password"
                 autoComplete="new-password"
               />
