@@ -139,17 +139,6 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
       { sort: data.tri, premiumFirst: data.premiumFirst },
     ).slice(0, MAX_RESULTS);
 
-    const paths = ranked.map((r) => r.row.image_url).filter((p): p is string => !!p);
-    const signed = new Map<string, string>();
-    if (paths.length > 0) {
-      const { data: urls } = await supabase.storage
-        .from("product-images")
-        .createSignedUrls(paths, 60 * 60 * 6);
-      for (const u of urls ?? []) {
-        if (u.path && u.signedUrl) signed.set(u.path, u.signedUrl);
-      }
-    }
-
     return {
       error: null,
       products: ranked.map(({ row: r, price, premium }) => ({
@@ -158,7 +147,7 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
         price,
         stock: r.stock,
         category: r.category,
-        imageUrl: r.image_url ? (signed.get(r.image_url) ?? null) : null,
+        imageUrl: r.image_url ? `/api/public/product-image/${r.id}` : null,
         storeName: r.stores.name,
         commune: r.stores.commune,
         whatsapp: r.stores.whatsapp,

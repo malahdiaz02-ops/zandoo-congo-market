@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { COMMUNES } from "@/lib/communes";
 import { adminWhatsappLink } from "@/lib/premium";
-import { passwordError } from "@/lib/passwords";
+import { leakedPasswordMessage, passwordError } from "@/lib/passwords";
 
 const settingsQuery = (userId: string) =>
   queryOptions({
@@ -142,7 +142,11 @@ function PasswordSection() {
     setSaving(true);
     const { error } = await supabase.auth.updateUser({ password: next, current_password: current });
     setSaving(false);
-    if (error) return void toast.error("Ancien mot de passe incorrect ou nouveau mot de passe refusé. Réessayez.");
+    if (error) {
+      return void toast.error(
+        leakedPasswordMessage(error) ?? "Ancien mot de passe incorrect ou nouveau mot de passe refusé. Réessayez.",
+      );
+    }
     toast.success("Mot de passe modifié avec succès");
     form.reset();
     setOpen(false);
