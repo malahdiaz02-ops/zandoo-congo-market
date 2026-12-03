@@ -91,7 +91,7 @@ function ResetPasswordPage() {
         {status === "ready" && (
           <form onSubmit={onSubmit} className="mt-4 space-y-4" noValidate>
             <div className="space-y-1.5">
-              <Label htmlFor="rp-password">Nouveau mot de passe (8 caractères min.)</Label>
+              <Label htmlFor="rp-password">Nouveau mot de passe (8 caractères min., lettre + chiffre)</Label>
               <Input id="rp-password" name="password" type="password" autoComplete="new-password" className="h-11 text-base" />
             </div>
             <div className="space-y-1.5">

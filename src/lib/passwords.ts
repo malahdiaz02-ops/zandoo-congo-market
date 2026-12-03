@@ -1,5 +1,13 @@
+export const WEAK_PASSWORD_MESSAGE =
+  "Ce mot de passe est trop faible, choisissez un autre mot de passe plus sécurisé. Minimum 8 caractères, avec lettre + chiffre.";
+
 export const LEAKED_PASSWORD_MESSAGE =
   "Ce mot de passe est trop faible, choisissez un autre mot de passe plus sécurisé.";
+
+/** New passwords need at least 8 characters, one letter and one digit. */
+export function isStrongPassword(password: string): boolean {
+  return password.length >= 8 && /[A-Za-z]/.test(password) && /[0-9]/.test(password);
+}
 
 /** Supabase marks passwords found in public leaks with the `pwned` reason. */
 export function leakedPasswordMessage(error: unknown): string | null {
@@ -14,7 +22,8 @@ export function leakedPasswordMessage(error: unknown): string | null {
 
 /** Shared validation for recovery and signed-in password changes. */
 export function passwordError(password: string, confirmation: string): string | null {
-  if (password.length < 8 || password.length > 72) return "Le mot de passe doit contenir entre 8 et 72 caractères.";
+  if (!isStrongPassword(password)) return WEAK_PASSWORD_MESSAGE;
+  if (password.length > 72) return "Le mot de passe doit contenir au maximum 72 caractères.";
   if (password !== confirmation) return "Les deux mots de passe ne sont pas identiques.";
   return null;
 }
