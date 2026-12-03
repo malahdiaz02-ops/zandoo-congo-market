@@ -6,8 +6,10 @@
 - [x] Inscription / Connexion
 - [x] Espace Vendeur : demande, statut, ajout de produits (nom, prix, photo, stock)
 - [x] Espace Admin : demandes (Approuver/Refuser), boutiques (Suspendre/Réactiver)
-- [ ] Mot de passe divulgué : message français dans les 3 formulaires ; activation Supabase Auth à faire par l'utilisateur (plan Pro requis)
-- [ ] Photos privées : accès public contrôlé par produit Publié et boutique active ; règles de stockage et parcours à vérifier
+- [x] Mot de passe divulgué : message français dans les 3 formulaires
+- [ ] Activer Leaked password protection dans Supabase Auth : action utilisateur, plan Pro requis
+- [x] Photos privées : accès public contrôlé par produit Publié et boutique active ; règles de stockage vérifiées
+- [ ] Ajout produit avec photo et Masquer / Publier connecté : session Supabase externe indisponible ici
 - [x] Suivi des contacts WhatsApp (table contacts, enregistré avant d'ouvrir WhatsApp)
 - [x] Bouton Commander + statuts En attente → Confirmée → Livrée
 - [x] Admin : onglet Contacts / Commandes ; statut Gratuit/Premium, jours d'essai, Activer Premium
