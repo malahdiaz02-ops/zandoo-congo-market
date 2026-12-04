@@ -44,3 +44,4 @@ use the editor.
 
 - Password recovery is public at `/reset-password`; only a recovery hash or PASSWORD_RECOVERY event in the single AuthProvider subscriber enables its form, followed by getUser validation. Why: an ordinary signed-in session is not a recovery authorization.
 - Settings stay under the authenticated layout and write only owner profile fields or store commune through RLS; signed-in password changes pass current_password to Supabase Auth. Why: preserve role, approval and Premium protections without extra schema or auth listeners.
+- New-password forms share validation from `src/lib/passwords.ts`; login keeps its existing validation. Why: keep signup, recovery and settings consistent without locking out existing accounts.
