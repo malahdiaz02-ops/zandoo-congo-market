@@ -159,9 +159,9 @@ function AuthPage() {
       </div>
       <div className="rounded-2xl border bg-card p-5 shadow-sm">
         <Tabs defaultValue="login">
-          <TabsList className="mb-5 grid w-full grid-cols-2">
-            <TabsTrigger value="login" className="data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow">Connexion</TabsTrigger>
-            <TabsTrigger value="signup" className="data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow">Inscription</TabsTrigger>
+          <TabsList className="mb-5 grid h-auto w-full grid-cols-2">
+            <TabsTrigger value="login" className="min-h-11 data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow">Connexion</TabsTrigger>
+            <TabsTrigger value="signup" className="min-h-11 data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow">Inscription</TabsTrigger>
           </TabsList>
 
           <TabsContent value="login">
@@ -246,13 +246,13 @@ function ForgotPassword() {
           Mot de passe oublié ?
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Mot de passe oublié</DialogTitle>
-          <DialogDescription>Entrez votre email pour recevoir un lien de réinitialisation.</DialogDescription>
-        </DialogHeader>
+      <DialogContent viewportAware className="sm:max-w-md">
         {sent ? (
-          <div className="space-y-4 text-center">
+          <div className="min-h-0 overflow-y-auto space-y-4 text-center">
+            <DialogHeader>
+              <DialogTitle>Mot de passe oublié</DialogTitle>
+              <DialogDescription>Entrez votre email pour recevoir un lien de réinitialisation.</DialogDescription>
+            </DialogHeader>
             <MailCheck className="mx-auto size-10 text-primary" aria-hidden="true" />
             <p className="text-sm">
               Si cet email existe, un lien de réinitialisation a été envoyé. Vérifiez votre boîte mail et vos spams.
@@ -260,11 +260,19 @@ function ForgotPassword() {
             <Button className="w-full" variant="outline" onClick={() => setOpen(false)}>Fermer</Button>
           </div>
         ) : (
-          <form onSubmit={onSubmit} className="space-y-4" noValidate>
-            <Field id="forgot-email" name="email" label="Email" type="email" autoComplete="email" />
-            <Button type="submit" className="h-11 w-full text-base" disabled={sending}>
-              {sending && <Loader2 className="animate-spin" />} Envoyer le lien
-            </Button>
+          <form onSubmit={onSubmit} className="flex min-h-0 flex-col gap-4" noValidate>
+            <div className="min-h-0 overflow-y-auto space-y-4">
+              <DialogHeader>
+                <DialogTitle>Mot de passe oublié</DialogTitle>
+                <DialogDescription>Entrez votre email pour recevoir un lien de réinitialisation.</DialogDescription>
+              </DialogHeader>
+              <Field id="forgot-email" name="email" label="Email" type="email" autoComplete="email" />
+            </div>
+            <div className="shrink-0 bg-background">
+              <Button type="submit" className="h-11 w-full text-base" disabled={sending}>
+                {sending && <Loader2 className="animate-spin" />} Envoyer le lien
+              </Button>
+            </div>
           </form>
         )}
       </DialogContent>

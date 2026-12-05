@@ -91,12 +91,12 @@ export function ProductCard({ product, tag }: { product: PublicProduct; tag?: st
         </p>
         <div className="mt-auto flex flex-col gap-1.5 pt-2">
           <OrderDialog product={product}>
-            <Button size="sm" className="w-full" disabled={soldOut}>
+            <Button size="sm" className="h-11 w-full" disabled={soldOut}>
               <ShoppingBag /> {soldOut ? "Épuisé" : "Commander"}
             </Button>
           </OrderDialog>
           {link ? (
-            <Button asChild variant="whatsapp" size="sm" className="w-full">
+            <Button asChild variant="whatsapp" size="sm" className="h-11 w-full">
               <a
                 href={link}
                 target="_blank"
@@ -107,7 +107,7 @@ export function ProductCard({ product, tag }: { product: PublicProduct; tag?: st
               </a>
             </Button>
           ) : (
-            <Button variant="secondary" size="sm" className="w-full" disabled>
+            <Button variant="secondary" size="sm" className="h-11 w-full" disabled>
               Contact indisponible
             </Button>
           )}
