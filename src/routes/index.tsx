@@ -177,7 +177,7 @@ function HomePage() {
       <section className="bg-brand-deep pb-4 pt-2 text-brand-deep-foreground">
         <div className="mx-auto max-w-6xl px-4">
           <form onSubmit={onSearch} className="flex gap-2" role="search">
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="search"
@@ -211,7 +211,7 @@ function HomePage() {
           </form>
 
           {/* Filtres */}
-          <div className="no-scrollbar mt-3 flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="mt-3 flex flex-wrap items-center gap-2 pb-1">
             <SlidersHorizontal className="size-4 shrink-0 opacity-80" aria-hidden="true" />
             <Select value={cat || ALL} onValueChange={(v) => setFilter({ cat: v === ALL ? undefined : v })}>
               <SelectTrigger className={filterTrigger} aria-label="Catégorie">
@@ -281,7 +281,7 @@ function HomePage() {
 
       {/* Catégories */}
       <section className="mx-auto max-w-6xl px-4">
-        <div className="no-scrollbar -mt-1 flex gap-2 overflow-x-auto py-4">
+        <div className="-mt-1 flex flex-wrap gap-2 py-4">
           <CategoryChip active={!cat} label="Tout" icon={LayoutGrid} to={undefined} />
           {CATEGORIES.map((c) => (
             <CategoryChip key={c.slug} active={cat === c.slug} label={c.label} icon={c.icon} to={c.slug} />
@@ -319,8 +319,8 @@ function HomePage() {
           </div>
         )}
 
-        <div className="mb-3 flex items-end justify-between gap-2">
-          <h2 className="text-xl font-bold sm:text-2xl">{title}</h2>
+        <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+          <h2 className="min-w-0 [overflow-wrap:anywhere] text-xl font-bold sm:text-2xl">{title}</h2>
           <span className="shrink-0 text-sm text-muted-foreground">
             {data.products.length} produit{data.products.length > 1 ? "s" : ""}
           </span>
@@ -403,7 +403,7 @@ function EmptyState({ filtered, term, photo }: { filtered: boolean; term: string
   return (
     <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-card px-6 py-12 text-center">
       <Store className="size-10 text-muted-foreground" aria-hidden="true" />
-      <p className="font-display text-lg font-bold">
+      <p className="min-w-0 max-w-full [overflow-wrap:anywhere] font-display text-lg font-bold">
         {term
           ? `Aucun produit trouvé pour « ${term} ». Essayez un autre mot.`
           : photo

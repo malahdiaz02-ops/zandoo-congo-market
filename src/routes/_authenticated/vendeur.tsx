@@ -439,7 +439,7 @@ function ProductForm({ userId, storeId }: { userId: string; storeId: string }) {
           <>
             <ImagePlus className="size-8" aria-hidden="true" />
             <span className="font-medium">Ajouter une photo</span>
-            <span className="text-xs">JPG, PNG ou WEBP · 5 Mo max</span>
+            <span className="text-xs">Photo JPG, PNG, WEBP - 5 Mo max</span>
           </>
         )}
       </label>
@@ -450,6 +450,7 @@ function ProductForm({ userId, storeId }: { userId: string; storeId: string }) {
         className="sr-only"
         onChange={(e) => onFile(e.target.files?.[0] ?? null)}
       />
+      {preview && <p className="text-xs text-muted-foreground">Photo JPG, PNG, WEBP - 5 Mo max</p>}
 
       <FormField label="Nom du produit" htmlFor="p-name">
         <Input

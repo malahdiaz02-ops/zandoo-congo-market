@@ -78,19 +78,22 @@ export function OrderDialog({
     await queryClient.invalidateQueries({ queryKey: ["my-orders"] });
   }
 
+  const header = (
+    <DialogHeader>
+      <DialogTitle>{done ? "Commande envoyée" : "Commander"}</DialogTitle>
+      <DialogDescription>
+        {product.name} · {formatCDF(product.price)} · par {product.storeName}
+      </DialogDescription>
+    </DialogHeader>
+  );
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-sm">
-        <DialogHeader>
-          <DialogTitle>{done ? "Commande envoyée" : "Commander"}</DialogTitle>
-          <DialogDescription>
-            {product.name} · {formatCDF(product.price)} · par {product.storeName}
-          </DialogDescription>
-        </DialogHeader>
-
+      <DialogContent viewportAware className="max-w-sm">
         {!session ? (
-          <div className="space-y-3 text-sm">
+          <div className="min-h-0 overflow-y-auto space-y-3 text-sm">
+            {header}
             <p>Connectez-vous pour passer commande. Le vendeur pourra ensuite vous contacter.</p>
             <Button asChild className="w-full">
               <Link to="/auth" search={{ redirect: "/" }}>
@@ -99,7 +102,8 @@ export function OrderDialog({
             </Button>
           </div>
         ) : done ? (
-          <div className="space-y-3 text-sm">
+          <div className="min-h-0 overflow-y-auto space-y-3 text-sm">
+            {header}
             <p>
               Votre commande est <strong>En attente</strong>. Le vendeur va la confirmer et vous
               appeler au {phone} pour la livraison.
@@ -111,7 +115,9 @@ export function OrderDialog({
             </Button>
           </div>
         ) : (
-          <form onSubmit={onSubmit} className="space-y-4">
+          <form onSubmit={onSubmit} className="flex min-h-0 flex-col gap-4">
+            <div className="min-h-0 overflow-y-auto space-y-4">
+            {header}
             <div className="space-y-1.5">
               <Label>Quantité</Label>
               <div className="flex items-center gap-3">
@@ -160,7 +166,8 @@ export function OrderDialog({
                 {formatCDF(product.price * quantity)}
               </span>
             </div>
-            <DialogFooter>
+            </div>
+            <DialogFooter className="shrink-0 bg-background">
               <Button type="submit" size="lg" className="w-full" disabled={loading}>
                 {loading && <Loader2 className="animate-spin" />} Confirmer la commande
               </Button>
