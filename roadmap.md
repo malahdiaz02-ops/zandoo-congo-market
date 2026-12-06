@@ -1,6 +1,7 @@
 # Zandoo roadmap
 
-- [ ] Favoris : une seule table privée, cœur, page /favoris, tests isolation deux comptes et 320/384/390/1280 px
+- [x] Favoris : une seule table privée, cœur, page /favoris ; isolation de deux identités réelles testée en transaction annulée ; 39 tests et 12 configurations navigateur réussis
+- [ ] Favoris : parcours connecté réel depuis le navigateur — session du Supabase externe indisponible ; parcours testé avec réponses Auth/Favoris simulées
 
 - [x] Vérifier l'absence des pages Favoris, Boutique avec couverture, Produit et Stats ; appliquer uniquement les cinq corrections responsive et tester 320/384/390/1280 px
 
