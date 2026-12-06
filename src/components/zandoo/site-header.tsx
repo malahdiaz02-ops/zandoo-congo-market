@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { LogIn, LogOut, Settings, ShieldCheck, ShoppingBag, Store } from "lucide-react";
+import { Heart, LogIn, LogOut, Settings, ShieldCheck, ShoppingBag, Store } from "lucide-react";
 
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,18 @@ export function SiteHeader() {
             <Store className="size-5 sm:size-4" />
             <span className={session ? "sr-only sm:not-sr-only" : undefined}>Vendre</span>
           </Link>
+          {ready && session && (
+            <Link
+              aria-label="Favoris"
+              title="Favoris"
+              to="/favoris"
+              className={navItem}
+              activeProps={{ className: "bg-brand-deep-foreground/10" }}
+            >
+              <Heart className="size-5 sm:size-4" />
+              <span className="sr-only sm:not-sr-only">Favoris</span>
+            </Link>
+          )}
           {ready && session && (
             <Link
               aria-label="Commandes"

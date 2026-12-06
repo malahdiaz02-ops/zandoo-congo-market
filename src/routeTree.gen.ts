@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCommandesRouteImport } from './routes/_authenticated/commandes'
+import { Route as AuthenticatedFavorisRouteImport } from './routes/_authenticated/favoris'
 import { Route as AuthenticatedParametresRouteImport } from './routes/_authenticated/parametres'
 import { Route as AuthenticatedVendeurRouteImport } from './routes/_authenticated/vendeur'
 import { Route as ApiPublicProductImageIdRouteImport } from './routes/api/public/product-image/$id'
@@ -48,6 +49,11 @@ const AuthenticatedCommandesRoute = AuthenticatedCommandesRouteImport.update({
   path: '/commandes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFavorisRoute = AuthenticatedFavorisRouteImport.update({
+  id: '/favoris',
+  path: '/favoris',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedParametresRoute = AuthenticatedParametresRouteImport.update({
   id: '/parametres',
   path: '/parametres',
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/commandes': typeof AuthenticatedCommandesRoute
+  '/favoris': typeof AuthenticatedFavorisRoute
   '/parametres': typeof AuthenticatedParametresRoute
   '/vendeur': typeof AuthenticatedVendeurRoute
   '/api/public/product-image/$id': typeof ApiPublicProductImageIdRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/commandes': typeof AuthenticatedCommandesRoute
+  '/favoris': typeof AuthenticatedFavorisRoute
   '/parametres': typeof AuthenticatedParametresRoute
   '/vendeur': typeof AuthenticatedVendeurRoute
   '/api/public/product-image/$id': typeof ApiPublicProductImageIdRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/commandes': typeof AuthenticatedCommandesRoute
+  '/_authenticated/favoris': typeof AuthenticatedFavorisRoute
   '/_authenticated/parametres': typeof AuthenticatedParametresRoute
   '/_authenticated/vendeur': typeof AuthenticatedVendeurRoute
   '/api/public/product-image/$id': typeof ApiPublicProductImageIdRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/admin'
     | '/commandes'
+    | '/favoris'
     | '/parametres'
     | '/vendeur'
     | '/api/public/product-image/$id'
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/admin'
     | '/commandes'
+    | '/favoris'
     | '/parametres'
     | '/vendeur'
     | '/api/public/product-image/$id'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/admin'
     | '/_authenticated/commandes'
+    | '/_authenticated/favoris'
     | '/_authenticated/parametres'
     | '/_authenticated/vendeur'
     | '/api/public/product-image/$id'
@@ -182,6 +194,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCommandesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/favoris': {
+      id: '/_authenticated/favoris'
+      path: '/favoris'
+      fullPath: '/favoris'
+      preLoaderRoute: typeof AuthenticatedFavorisRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/parametres': {
       id: '/_authenticated/parametres'
       path: '/parametres'
@@ -209,6 +228,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedCommandesRoute: typeof AuthenticatedCommandesRoute
+  AuthenticatedFavorisRoute: typeof AuthenticatedFavorisRoute
   AuthenticatedParametresRoute: typeof AuthenticatedParametresRoute
   AuthenticatedVendeurRoute: typeof AuthenticatedVendeurRoute
 }
@@ -216,6 +236,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCommandesRoute: AuthenticatedCommandesRoute,
+  AuthenticatedFavorisRoute: AuthenticatedFavorisRoute,
   AuthenticatedParametresRoute: AuthenticatedParametresRoute,
   AuthenticatedVendeurRoute: AuthenticatedVendeurRoute,
 }
