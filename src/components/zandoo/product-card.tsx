@@ -4,6 +4,7 @@ import { ImageOff, Loader2, MessageCircle, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OrderDialog } from "@/components/zandoo/order-dialog";
 import { PremiumBadge } from "@/components/zandoo/premium-badge";
+import { FavoriteButton } from "@/components/zandoo/favorite-button";
 import { supabase } from "@/integrations/supabase/client";
 import { categoryLabel } from "@/lib/categories";
 import { formatCDF, whatsappLink } from "@/lib/format";
@@ -76,6 +77,7 @@ export function ProductCard({ product, tag }: { product: PublicProduct; tag?: st
           </span>
         )}
         {product.premium && <PremiumBadge className="absolute right-2 top-2" />}
+        <FavoriteButton productId={product.id} />
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
         {categoryLabel(product.category) && (

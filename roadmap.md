@@ -1,5 +1,7 @@
 # Zandoo roadmap
 
+- [ ] Favoris : une seule table privée, cœur, page /favoris, tests isolation deux comptes et 320/384/390/1280 px
+
 - [x] Vérifier l'absence des pages Favoris, Boutique avec couverture, Produit et Stats ; appliquer uniquement les cinq corrections responsive et tester 320/384/390/1280 px
 
 - [x] Sécuriser la base (rôles, approbation admin, publication bloquée)
