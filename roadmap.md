@@ -1,5 +1,8 @@
 # Zandoo roadmap
 
+- [ ] Page Boutique uniquement : champs autorisés, page publique, gestion vendeur, lien accueil et tests 320/384/390/1280 px
+- [ ] Boutique : gestion et couverture avec un vrai compte vendeur — disponibilité de la session à vérifier
+
 - [x] Favoris : une seule table privée, cœur, page /favoris ; isolation de deux identités réelles testée en transaction annulée ; 39 tests et 12 configurations navigateur réussis
 - [ ] Favoris : parcours connecté réel depuis le navigateur — session du Supabase externe indisponible ; parcours testé avec réponses Auth/Favoris simulées
 

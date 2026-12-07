@@ -18,7 +18,9 @@ import { Route as AuthenticatedCommandesRouteImport } from './routes/_authentica
 import { Route as AuthenticatedFavorisRouteImport } from './routes/_authenticated/favoris'
 import { Route as AuthenticatedParametresRouteImport } from './routes/_authenticated/parametres'
 import { Route as AuthenticatedVendeurRouteImport } from './routes/_authenticated/vendeur'
+import { Route as BoutiqueSlugRouteImport } from './routes/boutique/$slug'
 import { Route as ApiPublicProductImageIdRouteImport } from './routes/api/public/product-image/$id'
+import { Route as ApiPublicStoreCoverIdRouteImport } from './routes/api/public/store-cover/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,9 +66,19 @@ const AuthenticatedVendeurRoute = AuthenticatedVendeurRouteImport.update({
   path: '/vendeur',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const BoutiqueSlugRoute = BoutiqueSlugRouteImport.update({
+  id: '/boutique/$slug',
+  path: '/boutique/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicProductImageIdRoute = ApiPublicProductImageIdRouteImport.update({
   id: '/api/public/product-image/$id',
   path: '/api/public/product-image/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStoreCoverIdRoute = ApiPublicStoreCoverIdRouteImport.update({
+  id: '/api/public/store-cover/$id',
+  path: '/api/public/store-cover/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -79,7 +91,9 @@ export interface FileRoutesByFullPath {
   '/favoris': typeof AuthenticatedFavorisRoute
   '/parametres': typeof AuthenticatedParametresRoute
   '/vendeur': typeof AuthenticatedVendeurRoute
+  '/boutique/$slug': typeof BoutiqueSlugRoute
   '/api/public/product-image/$id': typeof ApiPublicProductImageIdRoute
+  '/api/public/store-cover/$id': typeof ApiPublicStoreCoverIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -90,7 +104,9 @@ export interface FileRoutesByTo {
   '/favoris': typeof AuthenticatedFavorisRoute
   '/parametres': typeof AuthenticatedParametresRoute
   '/vendeur': typeof AuthenticatedVendeurRoute
+  '/boutique/$slug': typeof BoutiqueSlugRoute
   '/api/public/product-image/$id': typeof ApiPublicProductImageIdRoute
+  '/api/public/store-cover/$id': typeof ApiPublicStoreCoverIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -103,7 +119,9 @@ export interface FileRoutesById {
   '/_authenticated/favoris': typeof AuthenticatedFavorisRoute
   '/_authenticated/parametres': typeof AuthenticatedParametresRoute
   '/_authenticated/vendeur': typeof AuthenticatedVendeurRoute
+  '/boutique/$slug': typeof BoutiqueSlugRoute
   '/api/public/product-image/$id': typeof ApiPublicProductImageIdRoute
+  '/api/public/store-cover/$id': typeof ApiPublicStoreCoverIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -116,7 +134,9 @@ export interface FileRouteTypes {
     | '/favoris'
     | '/parametres'
     | '/vendeur'
+    | '/boutique/$slug'
     | '/api/public/product-image/$id'
+    | '/api/public/store-cover/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -127,7 +147,9 @@ export interface FileRouteTypes {
     | '/favoris'
     | '/parametres'
     | '/vendeur'
+    | '/boutique/$slug'
     | '/api/public/product-image/$id'
+    | '/api/public/store-cover/$id'
   id:
     | '__root__'
     | '/'
@@ -139,7 +161,9 @@ export interface FileRouteTypes {
     | '/_authenticated/favoris'
     | '/_authenticated/parametres'
     | '/_authenticated/vendeur'
+    | '/boutique/$slug'
     | '/api/public/product-image/$id'
+    | '/api/public/store-cover/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -147,7 +171,9 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  BoutiqueSlugRoute: typeof BoutiqueSlugRoute
   ApiPublicProductImageIdRoute: typeof ApiPublicProductImageIdRoute
+  ApiPublicStoreCoverIdRoute: typeof ApiPublicStoreCoverIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -215,11 +241,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVendeurRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/boutique/$slug': {
+      id: '/boutique/$slug'
+      path: '/boutique/$slug'
+      fullPath: '/boutique/$slug'
+      preLoaderRoute: typeof BoutiqueSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/product-image/$id': {
       id: '/api/public/product-image/$id'
       path: '/api/public/product-image/$id'
       fullPath: '/api/public/product-image/$id'
       preLoaderRoute: typeof ApiPublicProductImageIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/store-cover/$id': {
+      id: '/api/public/store-cover/$id'
+      path: '/api/public/store-cover/$id'
+      fullPath: '/api/public/store-cover/$id'
+      preLoaderRoute: typeof ApiPublicStoreCoverIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -249,7 +289,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  BoutiqueSlugRoute: BoutiqueSlugRoute,
   ApiPublicProductImageIdRoute: ApiPublicProductImageIdRoute,
+  ApiPublicStoreCoverIdRoute: ApiPublicStoreCoverIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
