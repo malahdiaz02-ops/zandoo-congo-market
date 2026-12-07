@@ -280,38 +280,50 @@ export type Database = {
       stores: {
         Row: {
           commune: string | null
+          cover_image_url: string | null
           created_at: string | null
           description: string | null
           id: string
           is_active: boolean | null
           name: string
           owner_id: string
+          physical_address: string | null
           premium_until: string | null
+          seller_type: string | null
+          show_address: boolean | null
           trial_ends_at: string | null
           whatsapp: string | null
         }
         ComputedFields: never
         Insert: {
           commune?: string | null
+          cover_image_url?: string | null
           created_at?: string | null
           description?: string | null
           id?: string
           is_active?: boolean | null
           name: string
           owner_id: string
+          physical_address?: string | null
           premium_until?: string | null
+          seller_type?: string | null
+          show_address?: boolean | null
           trial_ends_at?: string | null
           whatsapp?: string | null
         }
         Update: {
           commune?: string | null
+          cover_image_url?: string | null
           created_at?: string | null
           description?: string | null
           id?: string
           is_active?: boolean | null
           name?: string
           owner_id?: string
+          physical_address?: string | null
           premium_until?: string | null
+          seller_type?: string | null
+          show_address?: boolean | null
           trial_ends_at?: string | null
           whatsapp?: string | null
         }

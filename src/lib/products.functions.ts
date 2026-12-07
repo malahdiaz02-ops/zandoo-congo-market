@@ -16,6 +16,7 @@ export type PublicProduct = {
   category: string | null;
   imageUrl: string | null;
   storeName: string;
+  storeId?: string;
   commune: string | null;
   whatsapp: string | null;
   premium: boolean;
@@ -91,7 +92,7 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
       let query = supabase
         .from("products")
         .select(
-          "id, name, description, price, stock, category, image_url, created_at, stores!inner(name, whatsapp, premium_until, commune)",
+          "id, name, description, price, stock, category, image_url, created_at, stores!inner(id, name, whatsapp, premium_until, commune)",
         )
         .eq("is_active", true);
       if (data.cat) query = query.eq("category", data.cat);
@@ -149,6 +150,7 @@ export const listPublishedProducts = createServerFn({ method: "GET" })
         category: r.category,
         imageUrl: r.image_url ? `/api/public/product-image/${r.id}` : null,
         storeName: r.stores.name,
+        storeId: r.stores.id,
         commune: r.stores.commune,
         whatsapp: r.stores.whatsapp,
         premium,

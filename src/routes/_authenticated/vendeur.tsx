@@ -30,6 +30,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { SellerActivity } from "@/components/zandoo/seller-activity";
 import { PremiumPanel } from "@/components/zandoo/premium-panel";
 import { StatusCard } from "@/components/zandoo/status-card";
+import { BoutiqueForm } from "@/components/zandoo/boutique-form";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, categoryLabel } from "@/lib/categories";
 import { COMMUNES } from "@/lib/communes";
@@ -48,7 +49,7 @@ const overviewQuery = (userId: string) =>
           .limit(1),
         supabase
           .from("stores")
-          .select("id, name, description, whatsapp, is_active, trial_ends_at, premium_until, commune")
+          .select("id, name, description, whatsapp, is_active, trial_ends_at, premium_until, commune, cover_image_url, seller_type, physical_address, show_address")
           .eq("owner_id", userId)
           .order("created_at")
           .limit(1)
@@ -82,6 +83,7 @@ export const Route = createFileRoute("/_authenticated/vendeur")({
   }),
   component: SellerPage,
   errorComponent: SellerError,
+  notFoundComponent: () => <p className="p-8 text-center">Espace vendeur introuvable.</p>,
 });
 
 function SellerError() {
@@ -146,6 +148,7 @@ function SellerPage() {
           {store.whatsapp ?? "numéro de votre demande"} sur WhatsApp.
         </StatusCard>
         <CommunePicker storeId={store.id} userId={user.id} value={store.commune} />
+        <BoutiqueForm key={store.id} store={store} userId={user.id} />
         <PremiumPanel store={store} />
         <SellerActivity userId={user.id} />
         <ProductForm userId={user.id} storeId={store.id} />

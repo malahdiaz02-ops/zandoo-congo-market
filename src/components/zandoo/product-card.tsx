@@ -1,4 +1,5 @@
 import { useState, type MouseEvent } from "react";
+import { Link } from "@tanstack/react-router";
 import { ImageOff, Loader2, MessageCircle, ShoppingBag } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import { categoryLabel } from "@/lib/categories";
 import { formatCDF, whatsappLink } from "@/lib/format";
 import type { PublicProduct } from "@/lib/products.functions";
 import { cn } from "@/lib/utils";
+import { boutiqueSlug } from "@/lib/boutiques";
 
 /** Records the contact first, then opens WhatsApp (in a tab opened on click so phones don't block it). */
 async function contactSeller(productId: string, link: string) {
@@ -88,7 +90,7 @@ export function ProductCard({ product, tag }: { product: PublicProduct; tag?: st
         <h3 className="line-clamp-2 font-sans text-sm font-medium leading-snug">{product.name}</h3>
         <p className="font-display text-lg font-bold text-primary">{formatCDF(product.price)}</p>
         <p className="truncate text-xs text-muted-foreground">
-          par {product.storeName}
+          par <Link to="/boutique/$slug" params={{ slug: boutiqueSlug(product.storeName, product.storeId) }} className="underline-offset-2 hover:text-primary hover:underline">{product.storeName}</Link>
           {product.commune ? ` · ${product.commune}` : ""}
         </p>
         <div className="mt-auto flex flex-col gap-1.5 pt-2">
